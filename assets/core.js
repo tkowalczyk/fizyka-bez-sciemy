@@ -173,6 +173,10 @@ function renderHome() {
     const s = stats(m.id), p = s ? Math.round(s.pts / s.max * 100) : 0;
     return `<button type="button" class="story${s ? '' : ' soon'}" data-u="${m.id}" style="--c:${m.c};--p:${p}" ${s ? '' : 'aria-disabled="true"'}><span class="ring"><span>${m.n}</span></span><b>${m.short}</b><small>${s ? p + '%' : 'wkrótce'}</small></button>`;
   }).join('');
+  const st = $('#hStories'), atEnd = () => st.toggleAttribute('data-end', st.scrollLeft + st.clientWidth >= st.scrollWidth - 4);
+  st.onscroll = atEnd;
+  if (!st.ro) { st.ro = new ResizeObserver(atEnd); st.ro.observe(st); addEventListener('resize', atEnd); }
+  atEnd();
   const last = S.last && F7.units[S.last.u] ? S.last : null, m = meta(last ? last.u : 'ruch');
   $('#hGo').innerHTML = `${ic('play', 'fill')}<span>${last ? 'Graj dalej' : 'Zaczynamy'}<small>Dział ${m.n} · ${m.name}</small></span>`;
   $('#hGo').dataset.u = m.id;
@@ -220,7 +224,7 @@ const CARD = {
       <div class="ans">${ansHTML(c, st)}</div><div class="fb" aria-live="polite">${fbHTML(c, st, '')}</div></section>`;
   },
   swipe(c, i) {
-    return `<section class="card k-swipe" id="${cid(c)}" data-i="${i}"><div class="cap">${who(c)}<h2>${c.title || 'Prawda czy ściema?'}</h2><p class="cl">Prawda w prawo, ściema w lewo. Albo przyciski.</p></div>
+    return `<section class="card k-swipe" id="${cid(c)}" data-i="${i}"><div class="cap">${who(c)}<h2>${c.title || 'Prawda czy ściema?'}</h2><p class="cl">Przeciągnij kartę: prawda w prawo, ściema w lewo.</p></div>
       <div class="deck">${deckHTML(c)}</div><div class="sw-res" aria-live="polite"></div>
       <div class="sw-b"><button type="button" class="sb no" data-a="no">${ic('x')}<span>Ściema</span></button><span class="sw-n"></span><button type="button" class="sb yes" data-a="yes">${ic('check')}<span>Prawda</span></button></div></section>`;
   },
@@ -329,6 +333,13 @@ function deckHTML(c) {
   return left.reverse().map(([it, j], k) => `<div class="sc" data-j="${j}" style="--k:${left.length - 1 - k}"><p>${nb(it.t)}</p><b class="stp y">Prawda</b><b class="stp n">Ściema</b></div>`).join('');
 }
 const topCard = card => { const a = $$('.deck .sc:not(.out):not(.fin)', card); return a[a.length - 1]; };
+/* dopóki ktoś nie przesunął ani jednej karty, wierzchnia sama pokazuje ruch: w prawo „Prawda”, w lewo „Ściema” */
+function tease(card) {
+  const el = topCard(card);
+  if (!el || reduce || Object.keys(S.w).length) return;
+  el.classList.remove('tease'); void el.offsetWidth; el.classList.add('tease');
+  el.onanimationend = e => { if (e.target === el) el.classList.remove('tease'); };
+}
 function swCount(c, card) {
   const done = c.items.filter(it => S.w[uid + ':' + it.id] != null).length;
   $('.sw-n', card).textContent = done < c.items.length ? `${done + 1}/${c.items.length}` : `${c.items.length}/${c.items.length}`;
@@ -336,6 +347,7 @@ function swCount(c, card) {
 }
 function judge(c, card, yes) {
   const el = topCard(card); if (!el) return;
+  el.classList.remove('tease');
   const it = c.items[+el.dataset.j], ok = it.v === yes;
   S.w[uid + ':' + it.id] = ok ? 1 : 0;
   if (ok) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
@@ -348,7 +360,7 @@ function judge(c, card, yes) {
 function mountDeck(card, c) {
   const deck = $('.deck', card); let d = null;
   const reset = el => { el.style.transform = ''; el.style.setProperty('--sy', 0); el.style.setProperty('--sn', 0); };
-  deck.addEventListener('pointerdown', e => { const el = topCard(card); if (!el || e.target.closest('button')) return; d = { el, x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId }; });
+  deck.addEventListener('pointerdown', e => { const el = topCard(card); if (!el || e.target.closest('button')) return; el.classList.remove('tease'); d = { el, x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId }; });
   deck.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -418,6 +430,7 @@ function setCur(i) {
   S.last = { u: uid, i }; save();
   const c = list[i];
   if (c.type === 'sim' && sims[i]) sims[i].play();
+  if (c.type === 'swipe') tease(cardEl(i));
   if (c.type === 'end') cardEl(i).innerHTML = endHTML();
   if (sh && sh.card !== cardEl(i)) closeSheet();
 }
