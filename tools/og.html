@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Karta do udostępniania (assets/og.png). Zrzut 1200×630: tools/build-images.sh -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800;900&family=Fira+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{background:var(--y)}
+  .og{display:grid;grid-template-columns:600px 1fr;gap:44px;align-items:center;height:100%;padding:0 64px}
+  .og h1{margin:0;font:900 134px/.86 var(--disp);letter-spacing:-.02em;white-space:nowrap}
+  .og p{margin:22px 0 0;font:600 26px/1.3 'Fira Sans',sans-serif;max-width:21em}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+  .chips li{padding:8px 16px;border-radius:14px;background:var(--ink);color:#fff;font:800 24px/1 var(--disp)}
+  .chips li b{color:var(--y)}
+  .og .hero{grid-area:auto;height:380px;margin:0;box-shadow:8px 8px 0 var(--ink)}
+  iframe{position:absolute;left:-9999px;width:1200px;height:800px;border:0}
+</style>
+</head>
+<body>
+<div class="og">
+  <div>
+    <h1>Fizyka<br>bez ściemy</h1>
+    <p>Cała fizyka 7 klasy w kartach. Przewijasz, klikasz, ogarniasz. Obrywa Mietek, nie ty.</p>
+    <ul class="chips"><li><b>29</b> eksperymentów</li><li><b>95</b> zadań</li><li>bez logowania</li></ul>
+  </div>
+  <figure class="hero"><svg class="st" id="fig" viewBox="0 0 360 210" preserveAspectRatio="xMidYMax meet"></svg></figure>
+</div>
+<!-- rysunek bierzemy z prawdziwej strony głównej, żeby karta nie rozjechała się z aplikacją -->
+<iframe src="../index.html#start" onload="setTimeout(() => { document.getElementById('fig').innerHTML = this.contentDocument.getElementById('hHero').innerHTML; document.body.dataset.ready = 1; }, 300)"></iframe>
+</body>
+</html>

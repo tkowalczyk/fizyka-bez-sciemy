@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fizyka bez ściemy</title>
+<meta name="claude:search" content="Aplikacja do nauki fizyki dla 7 klasy w formie pionowego feedu kart, przewijanego jak TikTok. Uczeń bawi się symulacjami, rozwiązuje zadania z podpowiedziami i punktami, a w rundach prawda czy ściema przesuwa karty w prawo lub w lewo jak w Tinderze. Żółto-czarny styl laboratorium testów zderzeniowych z manekinem Mietkiem w roli przewodnika.">
+<meta name="theme-color" content="#FFD60A">
+<meta name="description" content="Cała fizyka 7 klasy w kartach: 29 eksperymentów, 95 zadań i rundy prawda czy ściema. Przewijasz, klikasz, ogarniasz. Bez logowania.">
+<link rel="canonical" href="https://tkowalczyk.github.io/fizyka-bez-sciemy/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="Fizyka bez ściemy">
+<meta property="og:title" content="Fizyka bez ściemy">
+<meta property="og:description" content="Cała fizyka 7 klasy w kartach. Przewijasz, klikasz, ogarniasz. Obrywa Mietek, nie ty.">
+<meta property="og:url" content="https://tkowalczyk.github.io/fizyka-bez-sciemy/">
+<meta property="og:image" content="https://tkowalczyk.github.io/fizyka-bez-sciemy/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Napis Fizyka bez ściemy i rysunek: manekin Mietek po zderzeniu z barierą, Zośka nagrywa to telefonem.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Fizyka">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800;900&family=Fira+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<main id="home" class="home" hidden>
+  <div class="hw">
+    <header class="hh">
+      <h1 class="logo">Fizyka<br>bez ściemy</h1>
+      <p class="tag">Cała fizyka 7 klasy w kartach. Przewijasz, klikasz, ogarniasz. Obrywa Mietek, nie ty.</p>
+    </header>
+    <figure class="hero" aria-label="Manekin Mietek po zderzeniu z barierą, Zośka nagrywa to telefonem"><svg class="st" id="hHero" viewBox="0 0 360 210" preserveAspectRatio="xMidYMax meet"></svg></figure>
+    <nav class="stories" id="hStories" aria-label="Działy"></nav>
+    <button class="cta" id="hGo" type="button"></button>
+    <section class="prof" aria-label="Kto tu prowadzi">
+      <div class="pav" id="hAv"></div>
+      <div class="pinfo">
+        <b>@mietek.m7</b>
+        <p>Manekin testowy M-7. Biorę na siebie zderzenia, upadki i Szefa. Ty bierzesz tylko fizykę.</p>
+      </div>
+      <ul class="pstats"><li><b>4000</b>zderzeń</li><li><b>0</b>skarg</li><li><b>1</b>Szef</li></ul>
+    </section>
+    <section class="rep" id="hRep" aria-label="Twój raport"></section>
+    <section class="how" aria-label="Jak to działa">
+      <div><b>Przewijasz w górę</b><span>Jedna karta na ekran. Wzór, eksperyment, zadanie, kolejne zadanie.</span></div>
+      <div><b>Prawda w prawo, ściema w lewo</b><span>Szybkie rundy na koniec każdego tematu. Jeden ruch palcem.</span></div>
+      <div><b>3 punkty za czysty strzał</b><span>Dobra odpowiedź od razu i bez pomocy. Błąd albo podpowiedź kosztuje punkt, ściąga wszystkie.</span></div>
+    </section>
+    <footer class="foot">
+      <p>Wyniki zapisują się tylko w tej przeglądarce. Nikt ich nie widzi, dopóki sam ich nie pokażesz.</p>
+      <p>Układ działów i zadań na podstawie <a href="https://pmaciolek.github.io/fizyka/">Świata fizyki</a>.</p>
+    </footer>
+  </div>
+</main>
+
+<div id="unit" class="unit" hidden>
+  <aside class="side" aria-hidden="true">
+    <b id="sName"></b>
+    <p><kbd>↑</kbd> <kbd>↓</kbd> poprzednia i następna karta</p>
+    <p><kbd>←</kbd> <kbd>→</kbd> ściema i prawda</p>
+    <p><kbd>1</kbd>–<kbd>9</kbd> wpisywanie wyniku, <kbd>Enter</kbd> sprawdza</p>
+    <p><kbd>A</kbd>–<kbd>D</kbd> odpowiedź w zadaniu z wyborem</p>
+  </aside>
+  <div class="phone">
+    <header class="bar">
+      <button class="ib" id="bBack" type="button" aria-label="Wróć do listy działów"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="bt"><b id="bName"></b><div class="prog"><i id="bProg"></i></div></div>
+      <span class="chip" id="bStreak" title="Seria dobrych odpowiedzi za pierwszym razem"><svg class="ic fill" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b>0</b></span>
+      <span class="chip" id="bPts" title="Punkty w tym dziale"><svg class="pip" viewBox="-12 -12 24 24"><circle r="10" fill="#FFD60A" stroke="#111" stroke-width="2.2"/><path d="M0 0V-10A10 10 0 0 1 10 0ZM0 0V10A10 10 0 0 1 -10 0Z" fill="#111"/></svg><b>0</b></span>
+    </header>
+    <div id="feed" class="feed" tabindex="-1"></div>
+    <div id="sheet" class="sheet" hidden>
+      <div class="sh-in" role="dialog" aria-modal="true" aria-labelledby="shT">
+        <div class="sh-top"><b id="shT"></b><button class="ib" type="button" data-k="x" aria-label="Zamknij klawiaturę"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sh-disp"><output id="shV">?</output><span id="shU"></span></div>
+        <p class="sh-fb" id="shFb" aria-live="polite"></p>
+        <div class="keys">
+          <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="bk" aria-label="Usuń znak">⌫</button>
+          <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="pm" aria-label="Zmień znak">±</button>
+          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="ok" class="ok">Sprawdź</button>
+          <button type="button" data-k=",">,</button><button type="button" data-k="0">0</button><button type="button" data-k="c">C</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="copy" class="copy" hidden>
+  <div class="copy-in" role="dialog" aria-modal="true" aria-labelledby="copyT">
+    <b id="copyT">Skopiuj i wyślij</b>
+    <textarea id="copyX" rows="4" readonly></textarea>
+    <button type="button" class="btn" id="copyClose">Gotowe</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/core.js"></script>
+<script src="assets/units/ruch.js"></script>
+<script src="assets/units/energia.js"></script>
+<script src="assets/units/cieplo.js"></script>
+<script src="assets/units/materia.js"></script>
+<script src="assets/units/cisnienie.js"></script>
+<script>F7.start()</script>
+</body>
+</html>

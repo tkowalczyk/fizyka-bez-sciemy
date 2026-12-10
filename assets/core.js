@@ -1,0 +1,518 @@
+/* Fizyka bez ściemy: silnik feedu, stan, wspólne rysunki. Działy rejestrują się przez F7.unit(id, {...}). */
+{
+'use strict';
+const F7 = window.F7 = { units: {} };
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (x, d = 2) => { const p = 10 ** d; return (Math.round(x * p) / p).toLocaleString('pl-PL', { maximumFractionDigits: d }); };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pick = a => a[Math.floor(Math.random() * a.length)];
+/* typografia: liczba zostaje przy jednostce, jednoliterowe słowa nie wiszą na końcu wiersza (tylko tekst poza tagami) */
+const nb = s => String(s == null ? '' : s).split(/(<[^>]+>)/).map((p, i) => i % 2 ? p : p.replace(/(\d) (?=\S)/g, '$1 ').replace(/(^|[\s(„])([aiouwzAIOUWZ]) /g, '$1$2 ')).join('');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.PI / 180, r1 = n => Math.round(n * 10) / 10;
+
+F7.META = [
+  { id: 'ruch', n: 1, name: 'Ruch i siły', short: 'Ruch', c: '#FFD60A' },
+  { id: 'energia', n: 2, name: 'Praca, moc i energia', short: 'Energia', c: '#A794FF' },
+  { id: 'cieplo', n: 3, name: 'Zjawiska cieplne', short: 'Ciepło', c: '#FF7A45' },
+  { id: 'materia', n: 4, name: 'Właściwości materii', short: 'Materia', c: '#FF9FD6' },
+  { id: 'cisnienie', n: 5, name: 'Ciśnienie i wypór', short: 'Ciśnienie', c: '#55B2FF' }
+];
+const meta = id => F7.META.find(m => m.id === id);
+F7.unit = (id, def) => { F7.units[id] = def; };
+
+/* ========== zestaw do rysowania (SVG jako tekst) ========== */
+const INK = '#111', YEL = '#FFD60A', RED = '#FF3B30', BLUE = '#2F6BFF';
+const MIETEK = { c: '#FFA41B', d: '#C47409' }, ZOSKA = { c: '#5EC2F2', d: '#2A88BF' };
+const POSES = {
+  stand: () => ({ lean: 0, ab: [10, 16], af: [-8, -2], lb: [-3, -3], lf: [4, 4] }),
+  run: p => {
+    const L = q => { const t = 36 * Math.sin(q); return [t, t - 30 - 20 * Math.sin(q)]; };
+    const A = q => { const t = 40 * Math.sin(q); return [t, t + 75]; };
+    return { lean: 14, lf: L(p), lb: L(p + Math.PI), af: A(p + Math.PI), ab: A(p) };
+  },
+  push: () => ({ lean: 34, ab: [80, 92], af: [74, 86], lb: [-30, -24], lf: [18, 4] }),
+  pull: () => ({ lean: -24, ab: [64, 82], af: [58, 78], lb: [-4, -8], lf: [30, 14] }),
+  sit: () => ({ lean: -6, ab: [30, 75], af: [20, 65], lb: [84, 8], lf: [88, 12] }),
+  cheer: () => ({ lean: 0, ab: [-148, -168], af: [148, 168], lb: [-6, -4], lf: [6, 4] }),
+  skate: () => ({ lean: 4, ab: [-40, -10], af: [50, 80], lb: [-14, 4], lf: [16, -4] }),
+  fly: () => ({ lean: 0, ab: [-155, -170], af: [155, 170], lb: [-12, -4], lf: [12, 4] }),
+  phone: () => ({ lean: 0, ab: [10, 16], af: [45, 150], lb: [-3, -3], lf: [4, 4] }),
+  ride: () => ({ lean: 8, ab: [55, 75], af: [50, 70], lb: [-4, -4], lf: [6, 6] })
+};
+const mark = (r = 10, x = 0, y = 0, on = 1, a = YEL, b = INK) =>
+  `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${on ? a : '#fff'}" stroke="${b}" stroke-width="${r1(r / 4.5)}"/>${on ? `<path d="M0 0V${-r}A${r} ${r} 0 0 1 ${r} 0ZM0 0V${r}A${r} ${r} 0 0 1 ${-r} 0Z" fill="${b}"/>` : ''}</g>`;
+function dummy(o = {}) {
+  const P = (POSES[o.pose] || POSES.stand)(o.ph || 0), C = o.who || MIETEK, L = 22;
+  const sg = (p, a, l) => [p[0] + l * Math.sin(a * R), p[1] + l * Math.cos(a * R)];
+  const reach = a => L * Math.cos(a[0] * R) + L * Math.cos(a[1] * R);
+  const hip = [0, -Math.max(reach(P.lb), reach(P.lf), 10) - 3];
+  const up = l => [hip[0] + l * Math.sin(P.lean * R), hip[1] - l * Math.cos(P.lean * R)];
+  const sh = up(27), hd = up(45), pt = p => `${r1(p[0])} ${r1(p[1])}`;
+  const limb = (p, a, l1, l2, col, foot) => {
+    const k = sg(p, a[0], l1), e = sg(k, a[1], l2), d = `M${pt(p)}L${pt(k)}L${pt(e)}`;
+    return `<path d="${d}" stroke="${INK}" stroke-width="12"/><path d="${d}" stroke="${col}" stroke-width="6.5"/><circle cx="${r1(k[0])}" cy="${r1(k[1])}" r="2.3" fill="${INK}"/>` +
+      (foot ? `<path d="M${r1(e[0] - 1)} ${r1(e[1] + 1)}h8" stroke="${INK}" stroke-width="7"/>` : '');
+  };
+  const tor = `M${pt(hip)}L${pt(sh)}`, hx = r1(hd[0]), hy = r1(hd[1]);
+  const fx = {
+    '!': `<path d="M${hx + 19} ${hy - 30}l-2 13" stroke="${INK}" stroke-width="4.5"/><circle cx="${hx + 16}" cy="${hy - 9}" r="2.4" fill="${INK}"/>`,
+    sweat: `<path d="M${hx - 17} ${hy - 16}q-6 9 0 11q6-2 0-11z" fill="#8fd3ff" stroke="${INK}" stroke-width="1.6"/>`,
+    dizzy: [[-14, -22], [4, -28], [18, -18]].map(([a, b]) => `<path d="M${hx + a} ${hy + b - 5}l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="${YEL}" stroke="${INK}" stroke-width="1.3"/>`).join('')
+  }[o.fx] || '';
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${limb(sh, P.ab, 17, 16, C.d)}${limb(hip, P.lb, L, L, C.d, 1)}` +
+    `<path d="${tor}" stroke="${INK}" stroke-width="25"/><path d="${tor}" stroke="${C.c}" stroke-width="19"/><path d="M${pt(sh)}L${pt(hd)}" stroke="${INK}" stroke-width="7"/>` +
+    `${limb(hip, P.lf, L, L, C.c, 1)}<circle cx="${hx}" cy="${hy}" r="12.5" fill="${C.c}" stroke="${INK}" stroke-width="2.6"/>${mark(5.5, r1(hx + 1), hy)}${limb(sh, P.af, 17, 16, C.c)}${fx}</g>`;
+}
+const put = (s, x, y, k = 1, fl = 0, rot = 0) => `<g transform="translate(${r1(x)} ${r1(y)})${rot ? ` rotate(${rot})` : ''} scale(${fl ? -k : k} ${k})">${s}</g>`;
+const arrow = (x1, y1, x2, y2, col = INK, w = 4) => {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return '';
+  const h = Math.min(L * .7, w * 2.2 + 7), a = Math.atan2(y2 - y1, x2 - x1), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * h * .5, py = Math.cos(a) * h * .5;
+  return `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(bx)}" y2="${r1(by)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${r1(x2)} ${r1(y2)}L${r1(bx + px)} ${r1(by + py)}L${r1(bx - px)} ${r1(by - py)}Z" fill="${col}"/>`;
+};
+const tx = (x, y, s, c = '', a = 'start') => `<text x="${r1(x)}" y="${r1(y)}" class="${c}" text-anchor="${a}">${s}</text>`;
+/* wymiar: strzałki zaczynają się za podpisem, żeby nie prześwitywały między słowami */
+const dim = (x1, x2, y, s) => {
+  const m = (x1 + x2) / 2, d = Math.sign(x2 - x1) || 1, g = Math.min(String(s).replace(/<[^>]+>/g, '').length * 4.2 + 5, Math.abs(x2 - x1) / 2 - 4);
+  return arrow(m - d * g, y, x1, y, INK, 2) + arrow(m + d * g, y, x2, y, INK, 2) + tx(m, y + 5, s, 'b', 'middle');
+};
+const ground = (y, x1 = 0, x2 = 240) => `<path d="M${x1} ${y}H${x2}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+const wheel = (x, y, r = 7) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="${INK}"/><circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r * .38)}" fill="#ddd"/>`;
+const crate = (x, y, w, h, s = '') => `<rect x="${r1(x)}" y="${r1(y)}" width="${w}" height="${h}" rx="3" fill="#E3B567" stroke="${INK}" stroke-width="2.5"/><path d="M${r1(x + 5)} ${r1(y + 5)}L${r1(x + w - 5)} ${r1(y + h - 5)}M${r1(x + w - 5)} ${r1(y + 5)}L${r1(x + 5)} ${r1(y + h - 5)}" stroke="#A8732E" stroke-width="2.5"/>${s ? tx(x + w / 2, y + h / 2 + 5, s, 'b', 'middle') : ''}`;
+const flag = (x, y) => `<path d="M${x} ${y}v-36" stroke="${INK}" stroke-width="2.5"/>` + [0, 1, 2, 3, 4, 5].map(i => `<rect x="${x + (i % 3) * 7}" y="${y - 36 + Math.floor(i / 3) * 7}" width="7" height="7" fill="${(i % 3 + Math.floor(i / 3)) % 2 ? '#fff' : INK}"/>`).join('') + `<rect x="${x}" y="${y - 36}" width="21" height="14" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+const board = (x, y, w = 60) => `<rect x="${r1(x - w / 2)}" y="${r1(y - 7)}" width="${w}" height="6" rx="3" fill="${RED}" stroke="${INK}" stroke-width="2"/>${wheel(x - w / 2 + 10, y - 1, 4.5)}${wheel(x + w / 2 - 10, y - 1, 4.5)}`;
+const car = (x, y, col = RED, k = 1, fl = 0) => put(`<path d="M-36 -8V-22Q-36 -26 -32 -26L-18 -27L-8 -40H16L28 -28L38 -26Q42 -25 42 -21V-8Z" fill="${col}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-14 -28L-6 -37H4V-28ZM8 -28V-37H15L24 -28Z" fill="#CFEFFF" stroke="${INK}" stroke-width="2"/>${wheel(-20, -8, 8)}${wheel(24, -8, 8)}`, x, y, k, fl);
+const cart = (x, y, k = 1, who) => put(`${who ? put(dummy({ pose: 'sit', who }), -4, -16, 1) : ''}<path d="M-30 -10H30L34 -30" fill="none" stroke="${INK}" stroke-width="3"/><rect x="-32" y="-22" width="56" height="14" rx="4" fill="${RED}" stroke="${INK}" stroke-width="2.5"/>${wheel(-20, -6, 7)}${wheel(16, -6, 7)}`, x, y, k);
+const nice = x => { const e = 10 ** Math.floor(Math.log10(x)), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; };
+function plot(o) {
+  const { x, y, w, h, tm, ym } = o, X = t => x + t / tm * w, Y = v => y + h - v / ym * h, st = nice(tm / 5), sv = nice(ym / 4);
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`;
+  for (let t = st; t <= tm + 1e-9; t += st) s += `<path d="M${r1(X(t))} ${y}V${y + h}" stroke="#e3e1da"/>` + tx(X(t), y + h + 15, fmt(t, 1), 's', 'middle');
+  for (let v = sv; v <= ym + 1e-9; v += sv) s += `<path d="M${x} ${r1(Y(v))}H${x + w}" stroke="#e3e1da"/>` + tx(x - 5, Y(v) + 4, fmt(v, 1), 's', 'end');
+  s += `<path d="M${x} ${y - 6}V${y + h}H${x + w + 6}" fill="none" stroke="${INK}" stroke-width="2"/>` + tx(x + 5, y + 6, o.yl, 's b') + tx(x + w, y + h - 6, o.xl, 's b', 'end');
+  (o.lines || []).forEach(l => { if (l.p.length > 1) s += `<polyline points="${l.p.map(([t, v]) => r1(X(t)) + ',' + r1(Y(v))).join(' ')}" fill="none" stroke="${l.c}" stroke-width="${l.w || 3.5}" stroke-linecap="round" stroke-linejoin="round"/>`; });
+  return { svg: s, X, Y };
+}
+F7.kit = { INK, YEL, RED, BLUE, MIETEK, ZOSKA, dummy, mark, put, arrow, tx, dim, ground, wheel, crate, flag, board, car, cart, plot, nice, fmt, clamp, r1, R };
+
+/* ========== ikony ========== */
+const I = {
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
+  share: '<path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12M7 8l5-5 5 5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>', down: '<path d="M6 9l6 6 6-6"/>', redo: '<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>'
+};
+const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const pipSvg = cls => `<svg class="pip ${cls}" viewBox="-12 -12 24 24" aria-hidden="true">${mark(10, 0, 0, cls === 'on')}</svg>`;
+
+/* ========== teksty reakcji ========== */
+const YAY3 = ['Za pierwszym razem. Szacun.', 'Czysto. Szef nawet nie miał się do czego przyczepić.', 'Pełne 3 punkty. Mietek bije brawo jedną ręką, druga jest w serwisie.', 'Zero pomocy, zero błędów. Tak się to robi.', 'Wjechało jak wózek w barierę. Czyli idealnie.'];
+const YAY2 = ['Jest. Druga próba też się liczy.', 'Wyszło. Trochę po bandzie, ale wyszło.', 'Dowiezione. Prawie czysto.'];
+const YAY1 = ['Dowiezione. Na styk, ale dowiezione.', 'Jest wynik. Mietek odetchnął, choć nie oddycha.', 'Udało się. Następne pójdzie szybciej.'];
+const WRONG = ['Nie tym razem. Mietek właśnie wpadł na ścianę.', 'Coś się nie klei. Zerknij na jednostki.', 'Pudło. Mietek przyjął to na klatę. Dosłownie.', 'Nie. Ale z każdym błędem mózg robi update.'];
+const SW_OK = ['Dobrze.', 'Tak jest.', 'Zgadza się.', 'Czysto.'];
+const SW_BAD = ['Pudło.', 'Nabrało cię? Spoko, każdego kiedyś nabierze.', 'Nie tym razem.'];
+const RANKS = [[0, 'Turysta w labie'], [10, 'Stażysta od zderzeń'], [30, 'Ogarnia wzory'], [50, 'Postrach kartkówek'], [75, 'Szef labu się boi'], [95, 'Final boss fizyki']];
+const rank = p => RANKS.filter(r => p >= r[0]).pop()[1];
+
+/* ========== stan (localStorage, z try/catch) ========== */
+const KEY = 'fizyka-bez-sciemy-v1';
+let S = { t: {}, w: {}, streak: 0, best: 0, last: null };
+function load(d) {
+  try { d = d || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+  if (d && typeof d === 'object' && d.t) S = { t: {}, w: {}, streak: 0, best: 0, last: null, ...d };
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* bez pamięci też działa */ } };
+const TS = (u, id) => S.t[u + ':' + id] || (S.t[u + ':' + id] = { w: 0, h: 0, s: 0, done: 0, sol: 0, bad: [], last: '' });
+function stats(id) {
+  const U = F7.units[id]; if (!U) return null;
+  let pts = 0, max = 0, done = 0, n = 0; const top = {};
+  U.cards.forEach(c => {
+    const T = top[c.topic] || (top[c.topic] = { pts: 0, max: 0 });
+    if (c.type === 'task') { n++; max += 3; T.max += 3; const s = S.t[id + ':' + c.id]; if (s && s.done) { done++; pts += s.s; T.pts += s.s; } }
+    if (c.type === 'swipe') c.items.forEach(it => { max++; T.max++; const v = S.w[id + ':' + it.id]; if (v != null) { pts += v; T.pts += v; } });
+  });
+  return { pts, max, done, n, top };
+}
+function totals() {
+  let pts = 0, max = 0;
+  F7.META.forEach(m => { const s = stats(m.id); if (s) { pts += s.pts; max += s.max; } });
+  return { pts, max, p: max ? Math.round(pts / max * 100) : 0 };
+}
+
+/* ========== drobiazgi UI ========== */
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* nie wszędzie */ } };
+const shake = el => { if (!el || reduce) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+function shareUrl(hash) { try { if (window.top === window.self && /^https?:$/.test(location.protocol)) return location.href.split('#')[0] + (hash ? '#' + hash : ''); } catch (e) { /* ramka */ } return ''; }
+async function share(text, hash) {
+  const url = shareUrl(hash), full = url ? text + ' ' + url : text;
+  if (navigator.share && url) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(full); toast('Skopiowane. Wklej ziomkowi na priv.'); }
+  catch (e) { $('#copyX').value = full; $('#copy').hidden = false; $('#copyX').select(); }
+}
+
+/* ========== ekran główny ========== */
+function renderHome() {
+  const T = totals();
+  document.documentElement.style.setProperty('--u', YEL);
+  const { put: P } = F7.kit;
+  $('#hHero').innerHTML =
+    `<path d="M0 186H360" stroke="${INK}" stroke-width="3"/><path d="M40 182h120M60 176h90" stroke="${INK}" stroke-width="2" stroke-dasharray="10 8" opacity=".5"/>` +
+    `<clipPath id="hhb"><rect width="88" height="120"/></clipPath><g transform="translate(250 66)"><rect width="88" height="120" fill="#fff"/><g clip-path="url(#hhb)">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 22 - 40} 120L${i * 22 + 6} 0h11L${i * 22 - 29} 120z" fill="${INK}"/>`).join('')}</g><rect width="88" height="120" fill="none" stroke="${INK}" stroke-width="3"/><path d="M-4 50l14 8-10 10 16 6" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>` +
+    `<rect x="250" y="40" width="88" height="22" rx="4" fill="${INK}"/>` + tx(294, 56, 'TEST 4001', 'lab', 'middle') +
+    P(dummy({ pose: 'sit', fx: 'dizzy' }), 226, 186, 1.05, 1) +
+    P(dummy({ pose: 'phone', who: ZOSKA }), 92, 186, 1.05) +
+    `<g transform="translate(116 96) rotate(-12)"><rect x="-9" y="-15" width="18" height="30" rx="4" fill="${INK}"/><circle cx="0" cy="-8" r="3" fill="${RED}"/></g>` +
+    arrow(146, 96, 192, 128, INK, 2.5) + tx(134, 70, 'nagrywam', 's b');
+  $('#hAv').innerHTML = `<svg viewBox="-30 -30 60 60">${mark(26, 0, 0, 1)}</svg>`;
+  $('#hStories').innerHTML = F7.META.map(m => {
+    const s = stats(m.id), p = s ? Math.round(s.pts / s.max * 100) : 0;
+    return `<button type="button" class="story${s ? '' : ' soon'}" data-u="${m.id}" style="--c:${m.c};--p:${p}" ${s ? '' : 'aria-disabled="true"'}><span class="ring"><span>${m.n}</span></span><b>${m.short}</b><small>${s ? p + '%' : 'wkrótce'}</small></button>`;
+  }).join('');
+  const last = S.last && F7.units[S.last.u] ? S.last : null, m = meta(last ? last.u : 'ruch');
+  $('#hGo').innerHTML = `${ic('play', 'fill')}<span>${last ? 'Graj dalej' : 'Zaczynamy'}<small>Dział ${m.n} · ${m.name}</small></span>`;
+  $('#hGo').dataset.u = m.id;
+  const bars = F7.META.map(mm => { const s = stats(mm.id); return s ? `<div class="rb-row"><span>${mm.short}</span><i style="--w:${s.pts / s.max * 100}%;--c:${mm.c}"></i><b>${s.pts}/${s.max}</b></div>` : ''; }).join('');
+  $('#hRep').innerHTML = `<div class="rep-card"><div class="rep-h"><span>Raport z testu</span><span>@mietek.m7</span></div><div class="rep-r">${rank(T.p)}</div><div class="rep-p"><b>${T.pts}</b><span>/ ${T.max} pkt</span></div>${bars}<div class="rep-f">Najdłuższa seria: ${S.best} · ${T.p}% zaliczone</div></div><button type="button" class="btn" id="hShare">${ic('share')}Wyzwij ziomka</button>`;
+}
+
+/* ========== feed działu ========== */
+let U = null, uid = '', list = [], cur = 0, io = null, sims = {}, sh = null, armedReset = 0;
+const feed = () => $('#feed');
+const cardEl = i => $(`.card[data-i="${i}"]`, feed());
+const cid = c => `${uid}-${String(c.id).toLowerCase()}`;
+const topicName = c => (U.topics && U.topics[c.topic]) || '';
+const who = c => `<div class="who"><span class="av"><svg viewBox="-12 -12 24 24">${mark(10, 0, 0, 1)}</svg></span><b>@mietek.m7</b><span>${topicName(c)}</span></div>`;
+
+const CARD = {
+  cover(c, i) {
+    const m = meta(uid), n = k => U.cards.filter(x => x.type === k).length, sw = U.cards.filter(x => x.type === 'swipe').reduce((a, x) => a + x.items.length, 0);
+    return `<section class="card k-cover" id="${uid}-start" data-i="${i}"><span class="pill">Dział ${m.n} z 5</span><h1>${m.name}</h1>
+      <figure class="cv-fig"><svg class="st" viewBox="${U.cover.vb || '0 0 300 190'}" preserveAspectRatio="xMidYMax meet">${U.cover.fig()}</svg></figure>
+      <p class="cv-sub">${nb(U.cover.cap)}</p>
+      <ul class="cv-stats"><li><b>${n('sim')}</b>eksperymentów</li><li><b>${n('task')}</b>zadań</li><li><b>${sw}</b>prawda czy ściema</li></ul>
+      <button class="nudge" type="button" data-a="down">${ic('down')}Przewiń w górę</button></section>`;
+  },
+  law(c, i) {
+    return `<section class="card k-law" id="${cid(c)}" data-i="${i}">${who(c)}<h2>${c.title}</h2>
+      <ul class="forms">${c.forms.map((f, j) => `<li${j ? '' : ' class="hero-f"'}>${f}</li>`).join('')}</ul>
+      <p class="lawt">${nb(c.law)}</p>
+      <div class="law-b"><figure><svg class="st" viewBox="0 0 120 110" preserveAspectRatio="xMidYMax meet">${c.fig()}</svg></figure><p class="bubble">${nb(c.cap)}</p></div></section>`;
+  },
+  sim(c, i) {
+    const rng = c.ctl.filter(k => k.type !== 'seg'), seg = c.ctl.filter(k => k.type === 'seg');
+    return `<section class="card k-sim" id="${cid(c)}" data-i="${i}"><div class="cap">${who(c)}<h2>${c.title}</h2><p class="cl">${nb(c.cap)}</p></div>
+      <div class="stage"><svg class="st" viewBox="${c.vb || '0 0 340 250'}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(c.title)}"></svg></div><div class="ro" aria-live="polite"></div>
+      <div class="ctl">${rng.map(k => `<label class="rg"><span>${k.label}</span><input type="range" id="${cid(c)}-${k.k}" data-k="${k.k}" min="${k.min}" max="${k.max}" step="${k.step}" value="${k.val}"><output data-o="${k.k}"></output></label>`).join('')}
+      ${seg.length || c.T ? `<div class="row">${seg.map(k => `<div class="seg" role="group" aria-label="${k.label}">${k.opts.map(([v, l]) => `<button type="button" data-seg="${k.k}" data-v="${v}" aria-pressed="${v === k.val}">${l}</button>`).join('')}</div>`).join('')}${c.T ? `<button type="button" class="go">${ic('play', 'fill')}${c.go || 'Start'}</button>` : ''}</div>` : ''}</div></section>`;
+  },
+  task(c, i) {
+    const st = TS(uid, c.id);
+    return `<section class="card k-task${st.done ? ' done' : ''}" id="${cid(c)}" data-i="${i}">
+      <div class="fig"><svg class="st" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${c.fig ? c.fig() : ''}</svg>
+        <div class="rail"><button type="button" class="rb" data-a="hint">${ic('bulb')}<span>Pomoc</span></button><button type="button" class="rb" data-a="sol">${ic('note')}<span>Ściąga</span></button><button type="button" class="rb" data-a="dare">${ic('share')}<span>Wyzwij</span></button></div>
+        <div class="stampw">${st.done ? stampHTML(st, false) : ''}</div>
+        <div class="cap">${who(c)}<div class="th"><h2>${c.title}</h2><span class="pips" aria-label="Punkty do zdobycia">${pips(st)}</span></div><p class="q">${nb(c.q)}</p></div></div>
+      <div class="ans">${ansHTML(c, st)}</div><div class="fb" aria-live="polite">${fbHTML(c, st, '')}</div></section>`;
+  },
+  swipe(c, i) {
+    return `<section class="card k-swipe" id="${cid(c)}" data-i="${i}"><div class="cap">${who(c)}<h2>${c.title || 'Prawda czy ściema?'}</h2><p class="cl">Prawda w prawo, ściema w lewo. Albo przyciski.</p></div>
+      <div class="deck">${deckHTML(c)}</div><div class="sw-res" aria-live="polite"></div>
+      <div class="sw-b"><button type="button" class="sb no" data-a="no">${ic('x')}<span>Ściema</span></button><span class="sw-n"></span><button type="button" class="sb yes" data-a="yes">${ic('check')}<span>Prawda</span></button></div></section>`;
+  },
+  end(c, i) { return `<section class="card k-end" id="${uid}-koniec" data-i="${i}">${endHTML()}</section>`; }
+};
+
+function pips(st) {
+  const k = st.done ? st.s : Math.max(1, 3 - st.w - (st.h ? 1 : 0));
+  return [0, 1, 2].map(j => pipSvg(j < k ? (st.done ? 'on' : 'open') : 'lost')).join('');
+}
+const stampHTML = (st, anim) => `<div class="stamp${st.sol ? ' gray' : ''}${anim ? ' anim' : ''}">${st.sol ? 'Ściąga' : 'Zaliczone'}<small>+${st.s} pkt</small></div>`;
+function ansHTML(c, st) {
+  if (c.kind === 'mc') return `<div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt${st.bad.includes(j) ? ' bad' : ''}${st.done && j === c.ans ? ' good' : ''}" data-a="opt" data-o="${j}"${st.done || st.bad.includes(j) ? ' disabled' : ''}><i>${'ABCD'[j]}</i><span>${nb(o)}</span></button>`).join('')}</div>`;
+  return st.done ? `<div class="numf ok"><b>${fmt(c.ans, 3)}</b><span>${c.unit}</span></div>`
+    : `<button type="button" class="numf" data-a="num"><b class="${st.last ? 'was' : ''}">${st.last ? esc(st.last) : '?'}</b><span>${c.unit}</span><em>${st.last ? 'Popraw wynik' : 'Wpisz wynik'}</em></button>`;
+}
+function fbHTML(c, st, extra) {
+  if (st.done) return `${extra}<div class="sol"><b>Rozwiązanie.</b> ${nb(c.sol)}</div>`;
+  return (st.h ? `<div class="hint"><b>Pomoc.</b> ${nb(c.hint)}</div>` : '') + extra;
+}
+function refreshTask(card, c, st, extra = '') {
+  card.classList.toggle('done', !!st.done);
+  $('.ans', card).innerHTML = ansHTML(c, st);
+  $('.pips', card).innerHTML = pips(st);
+  $('.fb', card).innerHTML = fbHTML(c, st, extra);
+}
+const near = (x, v, tol) => Math.abs(x - v) <= (tol != null ? tol : Math.max(Math.abs(v) * .01, 1e-6));
+
+function solve(c, card, bySol) {
+  const st = TS(uid, c.id); if (st.done) return;
+  st.done = 1; st.sol = bySol ? 1 : 0; st.s = bySol ? 0 : Math.max(1, 3 - st.w - (st.h ? 1 : 0));
+  if (st.s === 3) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  save();
+  $('.stampw', card).innerHTML = stampHTML(st, true);
+  const re = bySol ? '' : `<p class="re">${pick(st.s === 3 ? YAY3 : st.s === 2 ? YAY2 : YAY1)}${S.streak >= 3 ? ` <b>Seria: ${S.streak}.</b>` : ''}</p>`;
+  refreshTask(card, c, st, re); bar(); buzz(st.s ? 25 : 0);
+}
+function wrong(c, card, msg) {
+  const st = TS(uid, c.id); st.w++; S.streak = 0; save();
+  refreshTask(card, c, st, `<div class="miss">${nb(msg)}</div>`); bar(); buzz([30, 40, 30]);
+  shake($('.ans', card));
+}
+function mc(c, card, j) {
+  const st = TS(uid, c.id); if (st.done || st.bad.includes(j)) return;
+  if (j === c.ans) return solve(c, card);
+  st.bad.push(j);
+  wrong(c, card, (c.why && c.why[j]) || pick(WRONG));
+}
+function hint(c, card) {
+  const st = TS(uid, c.id);
+  if (st.done) { $('.fb', card).insertAdjacentHTML('afterbegin', `<div class="hint"><b>Pomoc.</b> ${nb(c.hint)}</div>`); return; }
+  if (!st.h) { st.h = 1; save(); toast('Pomoc kosztuje 1 punkt. Warto, jak coś nie idzie.'); }
+  refreshTask(card, c, st);
+}
+function solReq(c, card, b) {
+  const st = TS(uid, c.id);
+  if (st.done) return;
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed'); $('span', b).textContent = 'Na pewno?';
+    toast('Ściąga pokaże wynik, ale za to zadanie dostaniesz 0 pkt. Kliknij jeszcze raz.');
+    setTimeout(() => { b.classList.remove('armed'); $('span', b).textContent = 'Ściąga'; }, 3500);
+    return;
+  }
+  solve(c, card, true);
+}
+const DARE = [t => `Zadanie „${t}” z fizyki. Mietek poległ. Ty dasz radę?`, t => `Rozwiąż „${t}” bez ściągi, to pogadamy.`, t => `3 punkty za pierwszym razem w „${t}”. Stawiam, że nie dasz rady.`];
+
+/* klawiatura numeryczna */
+function openSheet(c, card) {
+  if (TS(uid, c.id).done) return;
+  sh = { c, card, v: '' };
+  $('#shT').innerHTML = c.title; $('#shU').innerHTML = c.unit; $('#shFb').textContent = ''; shV();
+  const el = $('#sheet'); el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
+}
+function closeSheet() { if (!sh) return; sh = null; const el = $('#sheet'); el.classList.remove('on'); setTimeout(() => { if (!sh) el.hidden = true; }, 220); }
+const shV = () => { $('#shV').textContent = sh.v === '' ? '?' : sh.v; };
+function key(k) {
+  if (!sh) return;
+  if (k === 'x') return closeSheet();
+  if (k === 'ok') return checkNum();
+  if (k === 'bk') sh.v = sh.v.slice(0, -1);
+  else if (k === 'c') sh.v = '';
+  else if (k === 'pm') sh.v = sh.v.startsWith('-') ? sh.v.slice(1) : '-' + sh.v;
+  else if (k === ',') { if (!sh.v.includes(',')) sh.v += /\d$/.test(sh.v) ? ',' : '0,'; }
+  else if (/^\d$/.test(k) && sh.v.replace(/[-,]/g, '').length < 9) sh.v = (sh.v === '0' ? '' : sh.v === '-0' ? '-' : sh.v) + k;
+  $('#shFb').textContent = ''; shV();
+}
+function checkNum() {
+  const { c, card } = sh, st = TS(uid, c.id);
+  const x = parseFloat(sh.v.replace(',', '.'));
+  if (!isFinite(x)) { $('#shFb').textContent = 'Najpierw wpisz liczbę.'; shake($('.sh-disp')); return; }
+  if (near(x, c.ans, c.tol)) { closeSheet(); solve(c, card); return; }
+  st.last = sh.v;
+  const m = (c.miss || []).find(q => near(x, q[0])), msg = m ? m[1] : pick(WRONG);
+  $('#shFb').innerHTML = nb(msg); shake($('.sh-disp'));
+  wrong(c, card, msg);
+}
+
+/* prawda czy ściema */
+function deckHTML(c) {
+  const left = c.items.map((it, j) => [it, j]).filter(([it]) => S.w[uid + ':' + it.id] == null);
+  if (!left.length) {
+    const sc = c.items.reduce((a, it) => a + (S.w[uid + ':' + it.id] || 0), 0);
+    return `<div class="sc fin"><b>${sc}/${c.items.length}</b><span>${sc === c.items.length ? 'Ani jedna ściema nie przeszła.' : sc >= c.items.length - 1 ? 'Prawie bez skazy.' : 'Ściemy cię lubią. Spróbuj jeszcze raz.'}</span><button type="button" class="btn ghost" data-a="redeck">${ic('redo')}Jeszcze raz</button></div>`;
+  }
+  return left.reverse().map(([it, j], k) => `<div class="sc" data-j="${j}" style="--k:${left.length - 1 - k}"><p>${nb(it.t)}</p><b class="stp y">Prawda</b><b class="stp n">Ściema</b></div>`).join('');
+}
+const topCard = card => { const a = $$('.deck .sc:not(.out):not(.fin)', card); return a[a.length - 1]; };
+function swCount(c, card) {
+  const done = c.items.filter(it => S.w[uid + ':' + it.id] != null).length;
+  $('.sw-n', card).textContent = done < c.items.length ? `${done + 1}/${c.items.length}` : `${c.items.length}/${c.items.length}`;
+  $$('.sb', card).forEach(b => { b.disabled = done >= c.items.length; });
+}
+function judge(c, card, yes) {
+  const el = topCard(card); if (!el) return;
+  const it = c.items[+el.dataset.j], ok = it.v === yes;
+  S.w[uid + ':' + it.id] = ok ? 1 : 0;
+  if (ok) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+  save(); bar(); buzz(ok ? 20 : [30, 40, 30]);
+  el.classList.add('out'); el.style.setProperty(yes ? '--sy' : '--sn', 1);
+  el.style.transform = `translateX(${yes ? 130 : -130}%) rotate(${yes ? 22 : -22}deg)`;
+  $('.sw-res', card).innerHTML = `<b class="${ok ? 'ok' : 'bad'}">${pick(ok ? SW_OK : SW_BAD)}</b> To ${it.v ? 'prawda' : 'ściema'}. ${nb(it.why)}`;
+  setTimeout(() => { el.remove(); $$('.deck .sc:not(.fin)', card).reverse().forEach((e, k) => e.style.setProperty('--k', k)); if (!topCard(card)) $('.deck', card).innerHTML = deckHTML(c); swCount(c, card); }, reduce ? 0 : 280);
+}
+function mountDeck(card, c) {
+  const deck = $('.deck', card); let d = null;
+  const reset = el => { el.style.transform = ''; el.style.setProperty('--sy', 0); el.style.setProperty('--sn', 0); };
+  deck.addEventListener('pointerdown', e => { const el = topCard(card); if (!el || e.target.closest('button')) return; d = { el, x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId }; });
+  deck.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { d.on = true; d.el.classList.add('drag'); try { deck.setPointerCapture(e.pointerId); } catch (_) { /* ok */ } }
+      else if (Math.abs(dy) > 12) { d = null; return; } else return;
+    }
+    d.dx = dx; d.el.style.transform = `translateX(${dx}px) rotate(${dx / 16}deg)`;
+    d.el.style.setProperty('--sy', clamp(dx / 90, 0, 1)); d.el.style.setProperty('--sn', clamp(-dx / 90, 0, 1));
+  });
+  const end = () => { if (!d) return; const q = d; d = null; q.el.classList.remove('drag'); if (q.on && Math.abs(q.dx) > 80) judge(c, card, q.dx > 0); else reset(q.el); };
+  deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
+  swCount(c, card);
+}
+
+/* symulacje: draw(v, t, live, done) zwraca SVG; read(...) zwraca odczyt; T(v) to czas trwania */
+function mountSim(card, c) {
+  const v = {}; c.ctl.forEach(k => { v[k.k] = k.val; });
+  const svg = $('.stage svg', card), ro = $('.ro', card), go = $('.go', card);
+  let t = 0, T = 0, live = false, done = false, raf = 0, prev = 0;
+  const paint = () => { svg.innerHTML = c.draw(v, t, live, done); ro.innerHTML = c.read ? c.read(v, t, done, live) : ''; };
+  const outs = () => c.ctl.forEach(k => { const o = $(`[data-o="${k.k}"]`, card); if (o) o.textContent = k.f ? k.f(v[k.k]) : `${fmt(v[k.k], 2)} ${k.u || ''}`; });
+  const stop = () => { cancelAnimationFrame(raf); live = false; if (go) go.classList.remove('on'); };
+  const step = now => {
+    const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+    t += dt * (c.speed ? c.speed(v, T) : T / 3.2);
+    if (t >= T) { t = T; live = false; done = true; if (go) go.classList.remove('on'); paint(); return; }
+    paint(); raf = requestAnimationFrame(step);
+  };
+  const play = () => {
+    if (!c.T) return; stop(); T = c.T(v); t = 0; done = false;
+    if (reduce || T <= 0) { t = Math.max(T, 0); done = true; paint(); return; }
+    live = true; if (go) go.classList.add('on'); prev = performance.now(); raf = requestAnimationFrame(step);
+  };
+  card.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; v[k] = +e.target.value; outs(); stop(); t = 0; done = false; paint(); });
+  card.addEventListener('click', e => {
+    const b = e.target.closest('[data-seg]');
+    if (b) { const k = b.dataset.seg, spec = c.ctl.find(q => q.k === k); v[k] = b.dataset.v; $$(`[data-seg="${k}"]`, card).forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (spec.reset) { stop(); t = 0; done = false; } paint(); return; }
+    if (e.target.closest('.go')) play();
+  });
+  outs(); paint();
+  return { play, stop };
+}
+
+function endHTML() {
+  const s = stats(uid), m = meta(uid), p = s.max ? Math.round(s.pts / s.max * 100) : 0;
+  const nx = F7.META[m.n] || null, built = nx && F7.units[nx.id];
+  const tops = Object.entries(s.top).filter(([k]) => U.topics[k]).map(([k, T]) => `<div class="rb-row"><span>${U.topics[k]}</span><i style="--w:${T.max ? T.pts / T.max * 100 : 0}%;--c:${m.c}"></i><b>${T.pts}/${T.max}</b></div>`).join('');
+  return `<div class="end-in"><h2>Koniec działu.<br>Mietek przeżył.</h2>
+    <div class="rep-card"><div class="rep-h"><span>Raport z testu</span><span>Dział ${m.n}</span></div><div class="rep-r">${rank(p)}</div><div class="rep-p"><b>${s.pts}</b><span>/ ${s.max} pkt</span></div>${tops}<div class="rep-f">${s.done}/${s.n} zadań · najdłuższa seria ${S.best}</div></div>
+    <div class="end-b"><button type="button" class="btn" data-a="share-unit">${ic('share')}Wyzwij ziomka</button>
+    ${nx ? `<button type="button" class="btn alt" data-a="go-unit" data-u="${nx.id}"${built ? '' : ' disabled'}>Dalej: ${nx.short}${built ? '' : ' (wkrótce)'}</button>` : `<button type="button" class="btn alt" data-a="home">Wszystkie działy</button>`}
+    <button type="button" class="btn ghost" data-a="reset">${ic('redo')}<span>Wyczyść wyniki działu</span></button></div></div>`;
+}
+
+function bar() {
+  const s = stats(uid);
+  $('#bPts b').textContent = `${s.pts}/${s.max}`;
+  $('#bStreak b').textContent = S.streak;
+  $('#bStreak').classList.toggle('hot', S.streak >= 3);
+}
+function setCur(i) {
+  if (i === cur) return;
+  const prevSim = sims[cur]; if (prevSim && i !== cur) prevSim.stop();
+  cur = i;
+  $('#bProg').style.width = `${(i + 1) / list.length * 100}%`;
+  S.last = { u: uid, i }; save();
+  const c = list[i];
+  if (c.type === 'sim' && sims[i]) sims[i].play();
+  if (c.type === 'end') cardEl(i).innerHTML = endHTML();
+  if (sh && sh.card !== cardEl(i)) closeSheet();
+}
+const go = i => { i = clamp(i, 0, list.length - 1); const f = feed(); f.scrollTo({ top: i * f.clientHeight, behavior: reduce ? 'auto' : 'smooth' }); };
+
+function openUnit(id, key) {
+  U = F7.units[id]; uid = id; const m = meta(id);
+  document.documentElement.style.setProperty('--u', m.c);
+  $('#bName').textContent = m.name; $('#sName').textContent = m.name;
+  list = [{ type: 'cover', id: 'start' }, ...U.cards, { type: 'end', id: 'koniec' }];
+  const f = feed();
+  Object.values(sims).forEach(s => s && s.stop && s.stop()); sims = {};
+  f.innerHTML = list.map((c, i) => CARD[c.type](c, i)).join('');
+  list.forEach((c, i) => {
+    if (c.type === 'sim') sims[i] = mountSim(cardEl(i), c);
+    if (c.type === 'swipe') mountDeck(cardEl(i), c);
+  });
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setCur(+e.target.dataset.i); }), { root: f, threshold: .6 });
+  $$('.card', f).forEach(el => io.observe(el));
+  let start = 0;
+  if (key) { const k = list.findIndex(c => String(c.id).toLowerCase() === key); if (k >= 0) start = k; }
+  else if (S.last && S.last.u === id) start = clamp(S.last.i, 0, list.length - 1);
+  $('#home').hidden = true; $('#unit').hidden = false; closeSheet(); bar();
+  cur = -1;
+  requestAnimationFrame(() => { f.scrollTop = start * f.clientHeight; setCur(start); f.focus({ preventScroll: true }); });
+}
+
+/* ========== routing i zdarzenia ========== */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(), [u, ...rest] = h.split('-'), k = rest.join('-');
+  if (F7.units[u]) openUnit(u, k);
+  else {
+    if (io) io.disconnect();
+    Object.values(sims).forEach(s => s && s.stop && s.stop());
+    closeSheet(); $('#unit').hidden = true; $('#home').hidden = false; renderHome();
+  }
+}
+
+function bind() {
+  window.addEventListener('hashchange', route);
+  $('#bBack').addEventListener('click', () => { location.hash = 'start'; });
+  $('#home').addEventListener('click', e => {
+    const s = e.target.closest('.story');
+    if (s) { if (F7.units[s.dataset.u]) location.hash = s.dataset.u; else toast(`${meta(s.dataset.u).name}: ten dział jest jeszcze w produkcji.`); return; }
+    if (e.target.closest('#hGo')) { location.hash = $('#hGo').dataset.u; return; }
+    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka bez ściemy: ${T.pts}/${T.max} pkt, ranga „${rank(T.p)}”. Pobijesz?`, ''); }
+  });
+  feed().addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const card = b.closest('.card'), i = +card.dataset.i, c = list[i];
+    switch (b.dataset.a) {
+      case 'opt': mc(c, card, +b.dataset.o); break;
+      case 'num': openSheet(c, card); break;
+      case 'hint': hint(c, card); break;
+      case 'sol': solReq(c, card, b); break;
+      case 'dare': share(pick(DARE)(c.title), cid(c)); break;
+      case 'yes': case 'no': judge(c, card, b.dataset.a === 'yes'); break;
+      case 'redeck': c.items.forEach(it => { delete S.w[uid + ':' + it.id]; }); save(); bar(); $('.deck', card).innerHTML = deckHTML(c); $('.sw-res', card).innerHTML = ''; swCount(c, card); break;
+      case 'down': go(i + 1); break;
+      case 'home': location.hash = 'start'; break;
+      case 'go-unit': location.hash = b.dataset.u; break;
+      case 'share-unit': { const s = stats(uid); share(`Fizyka bez ściemy, ${meta(uid).name}: ${s.pts}/${s.max} pkt. Ranga „${rank(Math.round(s.pts / s.max * 100))}”. Pobijesz?`, uid); break; }
+      case 'reset':
+        if (Date.now() - armedReset > 4000) { armedReset = Date.now(); $('span', b).textContent = 'Na pewno? Kliknij jeszcze raz'; return; }
+        Object.keys(S.t).concat(Object.keys(S.w)).forEach(k => { if (k.startsWith(uid + ':')) { delete S.t[k]; delete S.w[k]; } });
+        S.streak = 0; S.last = { u: uid, i: 0 }; save(); armedReset = 0; openUnit(uid, 'start'); toast('Wyniki działu wyczyszczone. Mietek gotowy na powtórkę.');
+        break;
+    }
+  });
+  $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); else if (e.target.id === 'sheet') closeSheet(); });
+  $('#copyClose').addEventListener('click', () => { $('#copy').hidden = true; });
+  document.addEventListener('keydown', e => {
+    if ($('#unit').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (sh) {
+      const map = { Backspace: 'bk', Delete: 'c', Enter: 'ok', Escape: 'x', '.': ',', ',': ',', '-': 'pm' };
+      const k = /^\d$/.test(e.key) ? e.key : map[e.key];
+      if (k) { e.preventDefault(); key(k); }
+      return;
+    }
+    if (e.target.matches('input')) return;
+    const c = list[cur], card = cardEl(cur);
+    if (['ArrowDown', 'PageDown', 'j'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowUp', 'PageUp', 'k'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (c && c.type === 'swipe' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); judge(c, card, e.key === 'ArrowRight'); }
+    else if (c && c.type === 'task' && c.kind === 'num' && /^\d$/.test(e.key)) { openSheet(c, card); key(e.key); }
+    else if (c && c.type === 'task' && c.kind === 'mc' && /^[a-d1-4]$/i.test(e.key)) { const j = /\d/.test(e.key) ? +e.key - 1 : 'abcd'.indexOf(e.key.toLowerCase()); if (j < c.opts.length) mc(c, card, j); }
+    else if (e.key === 'Escape') location.hash = 'start';
+  });
+}
+
+F7.start = () => {
+  const boot = d => { load(d); bind(); route(); };
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S); } catch (e) { /* poza Claude */ }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+};
+}
