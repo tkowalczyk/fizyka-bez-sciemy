@@ -31,11 +31,11 @@ i otwórz http://localhost:8765/.
 - `index.html`: ekran główny i szkielet feedu.
 - `assets/core.js`: silnik: routing po `#hash`, feed kart, symulacje, zadania, rundy swipe, punkty.
 - `assets/app.css`: cały wygląd.
-- `assets/units/*.js`: treść działów. Każdy plik woła `F7.unit(id, { topics, cover, cards })`. Typy kart to `law`, `sim`, `task` i `swipe`.
+- `assets/units/*.js`: treść działów. Każdy plik woła `F7.unit(id, { topics, cover, cards })`. Typy kart to `law`, `sim`, `task` i `swipe`. Zadanie (`task`) ma polecenie `q`, rozwiązanie `sol` i dwa kroki Pomocy: `nudge` to darmowe naprowadzenie (jedno pytanie zakończone „?”, bez cyfr, najwyżej 140 znaków), a `hint` to pełna podpowiedź za 1 punkt. Odpowiedź to `ans` z `unit` i `miss` (`kind: 'num'`) albo `opts`, `ans` i `why` (`kind: 'mc'`).
 
 ## Narzędzia
 
-- `node tools/check-unit.js <dział>` sprawdza plik działu: pola kart, poprawność SVG w każdym stanie symulacji, odpowiedzi i ich tolerancje, polską typografię. Kończy się kodem 1 przy błędach.
+- `node tools/check-unit.js <dział>` sprawdza plik działu: pola kart (w tym `nudge` w każdym zadaniu), poprawność SVG w każdym stanie symulacji, odpowiedzi i ich tolerancje, polską typografię. Kończy się kodem 1 przy błędach.
 - `node tools/render-unit.js <dział> [katalog]` rysuje wszystkie ilustracje działu do PNG (macOS: `qlmanage` + ImageMagick), żeby obejrzeć je bez przeglądarki.
 - `tools/build-images.sh` odświeża kartę do udostępniania (`assets/og.png`) i ikony. Potrzebuje lokalnego serwera na porcie 8765, Google Chrome i ImageMagick.
 

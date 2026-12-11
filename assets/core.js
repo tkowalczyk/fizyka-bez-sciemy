@@ -128,10 +128,12 @@ function load(d) {
   if (!S.w || typeof S.w !== 'object') S.w = {};
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* bez pamięci też działa */ } };
-/* sol: 1 = Ściąga, 2 = dwa pudła w zadaniu z wyborem; w obu razach 0 pkt i rozwiązanie na wierzchu */
+/* sol: 1 = Ściąga, 2 = dwa pudła w zadaniu z wyborem; w obu razach 0 pkt i rozwiązanie na wierzchu.
+   Pomoc ma dwa kroki: n = Naprowadzenie (gratis), h = pełna Pomoc (kosztuje punkt); stary zapis z h ma też n */
 function TS(u, id) {
   const k = u + ':' + id, t = S.t[k] && typeof S.t[k] === 'object' ? S.t[k] : (S.t[k] = {});
-  ['w', 'h', 's', 'done', 'sol'].forEach(f => { t[f] = +t[f] || 0; });
+  ['w', 'h', 'n', 's', 'done', 'sol'].forEach(f => { t[f] = +t[f] || 0; });
+  if (t.h) t.n = 1;
   if (!Array.isArray(t.bad)) t.bad = [];
   if (t.last == null) t.last = '';
   return t;
@@ -232,7 +234,7 @@ const CARD = {
     const st = TS(uid, c.id);
     return `<section class="card k-task${st.done ? ' done' : ''}" id="${cid(c)}" data-i="${i}">
       <div class="fig"><svg class="st" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${c.fig ? c.fig() : ''}</svg>
-        <div class="rail"><button type="button" class="rb" data-a="hint">${ic('bulb')}<span>Pomoc</span></button><button type="button" class="rb${locked(st) ? ' lock' : ''}" data-a="sol"${locked(st) ? ' aria-disabled="true"' : ''}>${ic('note')}${ic('lock', 'lk')}<span>Ściąga</span></button><button type="button" class="rb" data-a="dare">${ic('share')}<span>Wyzwij</span></button></div>
+        <div class="rail"><button type="button" class="rb" data-a="hint" aria-label="${helpLabel(c, st)}">${ic('bulb')}<b class="hb${helpTag(c, st)[1]}">${helpTag(c, st)[0]}</b><span>Pomoc</span></button><button type="button" class="rb${locked(st) ? ' lock' : ''}" data-a="sol"${locked(st) ? ' aria-disabled="true"' : ''}>${ic('note')}${ic('lock', 'lk')}<span>Ściąga</span></button><button type="button" class="rb" data-a="dare">${ic('share')}<span>Wyzwij</span></button></div>
         <div class="stampw">${st.done ? stampHTML(st, false) : ''}</div>
         <div class="cap">${who(c)}<div class="th"><h2>${c.title}</h2><span class="pips" aria-label="Punkty do zdobycia">${pips(c, st)}</span></div><p class="q">${nb(c.q)}</p></div></div>
       <div class="ans">${ansHTML(c, st)}</div><div class="fb" aria-live="polite">${fbHTML(c, st, '')}</div></section>`;
@@ -249,6 +251,22 @@ const CARD = {
 const worth = (c, st) => c.kind === 'mc' ? (st.bad.length ? (st.bad.length > 1 ? 0 : 1) : st.h ? 2 : 3) : Math.max(1, 3 - st.w - (st.h ? 1 : 0));
 /* Ściąga otwiera się dopiero po własnej próbie (błędny wynik albo pudło) i Pomocy */
 const locked = st => !st.done && !(st.w > 0 && st.h);
+/* drabinka Pomocy: 0 = nic, 1 = Naprowadzenie, 2 = pełna Pomoc; zadanie bez nudge zaczyna od razu od kroku 2 */
+const helpStep = (c, st) => st.h ? 2 : st.n && c.nudge ? 1 : 0;
+const hintPaid = (c, st) => worth(c, { ...st, h: 1 }) < worth(c, st);
+/* plakietka na żarówce: „2” = dwa kroki przed tobą, „−1” = następny krok kosztuje punkt */
+function helpTag(c, st) {
+  if (st.done || st.h) return ['', ''];
+  if (!helpStep(c, st) && c.nudge) return ['2', ''];
+  return hintPaid(c, st) ? ['−1', ' paid'] : ['1', ''];
+}
+function helpLabel(c, st) {
+  const cost = hintPaid(c, st) ? 'za 1 punkt' : 'gratis';
+  if (st.done || st.h) return 'Pomoc: pokaż podpowiedzi';
+  return helpStep(c, st) || !c.nudge ? `Pomoc, pełna podpowiedź ${cost}` : `Pomoc w dwóch krokach: naprowadzenie gratis, potem pełna podpowiedź ${cost}`;
+}
+const nudgeBox = c => c.nudge ? `<div class="hint n1"><b>Naprowadzenie.</b> ${nb(c.nudge)}</div>` : '';
+const hintBox = c => `<div class="hint"><b>Pomoc.</b> ${nb(c.hint)}</div>`;
 function pips(c, st) {
   const k = st.done ? st.s : worth(c, st);
   return [0, 1, 2].map(j => pipSvg(j < k ? (st.done ? 'on' : 'open') : 'lost')).join('');
@@ -261,7 +279,7 @@ function ansHTML(c, st) {
 }
 function fbHTML(c, st, extra) {
   if (st.done) return `${extra}<div class="sol"><b>Rozwiązanie.</b> ${nb(c.sol)}</div>`;
-  return (st.h ? `<div class="hint"><b>Pomoc.</b> ${nb(c.hint)}</div>` : '') + extra;
+  return (helpStep(c, st) ? nudgeBox(c) : '') + (st.h ? hintBox(c) : '') + extra;
 }
 function refreshTask(card, c, st, extra = '') {
   card.classList.toggle('done', !!st.done);
@@ -270,7 +288,18 @@ function refreshTask(card, c, st, extra = '') {
   $('.fb', card).innerHTML = fbHTML(c, st, extra);
   const sb = $('.rb[data-a=sol]', card), lk = locked(st);
   sb.classList.toggle('lock', lk); if (lk) sb.setAttribute('aria-disabled', 'true'); else sb.removeAttribute('aria-disabled');
+  const hb = $('.rb[data-a=hint]', card), [tag, cls] = helpTag(c, st);
+  hb.setAttribute('aria-label', helpLabel(c, st)); $('.hb', hb).className = 'hb' + cls; $('.hb', hb).textContent = tag;
+  fit([card]);
 }
+/* karta zadania nie wylewa się poza ekran: fit1 ściska tekst i szynę, fit2 stawia szynę obok pytania, a rysunek bierze resztę miejsca,
+   fit3 (ostatnia deska) chowa rysunek i podpisy szyny */
+const spill = el => el.scrollHeight > el.clientHeight;
+function fit(cards) {
+  cards.forEach(c => c.classList.remove('fit1', 'fit2', 'fit3'));
+  ['fit1', 'fit2', 'fit3'].forEach((k, j) => cards.filter(c => (!j || c.classList.contains('fit' + j)) && spill(c)).forEach(c => c.classList.add(k)));
+}
+const fitAll = () => { if (!$('#unit').hidden) fit($$('.k-task', feed())); };
 const near = (x, v, tol) => Math.abs(x - v) <= (tol != null ? tol : Math.max(Math.abs(v) * .01, 1e-6));
 
 /* sol: 0 = własny wynik, 1 = Ściąga, 2 = dwa pudła; extra idzie nad rozwiązanie */
@@ -296,12 +325,16 @@ function mc(c, card, j) {
   if (st.bad.length === 1) return wrong(c, card, `${why} <b>Ostatni strzał, za 1 pkt.</b>`);
   st.w++; solve(c, card, 2, `<div class="miss">${nb(why)}</div>`);
 }
+/* 1. dotknięcie: Naprowadzenie (gratis, nie psuje „samodzielnie”); 2.: pełna Pomoc jak dotąd, za 1 pkt */
 function hint(c, card) {
   const st = TS(uid, c.id);
-  if (st.done) { $('.fb', card).insertAdjacentHTML('afterbegin', `<div class="hint"><b>Pomoc.</b> ${nb(c.hint)}</div>`); return; }
-  if (!st.h) {
-    const was = worth(c, st); st.h = 1; save();
-    toast(worth(c, st) < was ? 'Pomoc kosztuje 1 punkt. Warto, jak coś nie idzie.' : 'Ta Pomoc jest gratis. Punkty i tak już spadły.');
+  if (st.done) { if (!$('.fb .hint', card)) { $('.fb', card).insertAdjacentHTML('afterbegin', nudgeBox(c) + hintBox(c)); fit([card]); } return; }
+  if (!helpStep(c, st) && c.nudge) {
+    st.n = 1; save();
+    toast(nb(hintPaid(c, st) ? 'Naprowadzenie gratis. Następny krok Pomocy kosztuje 1 punkt.' : 'Naprowadzenie gratis. Następny krok też, punkty i tak już spadły.'));
+  } else if (!st.h) {
+    const was = worth(c, st); st.h = 1; st.n = 1; save();
+    toast(nb(worth(c, st) < was ? 'Pomoc kosztuje 1 punkt. Warto, jak coś nie idzie.' : 'Ta Pomoc jest gratis. Punkty i tak już spadły.'));
   }
   refreshTask(card, c, st);
 }
@@ -309,7 +342,7 @@ function solReq(c, card, b) {
   const st = TS(uid, c.id);
   if (st.done) return;
   if (locked(st)) {
-    toast(nb(st.w ? 'Jest próba. Teraz Pomoc, a potem Ściąga.' : st.h ? 'Pomoc już jest. Teraz jedna próba, potem Ściąga.' : 'Ściąga na kłódkę. Najpierw jedna próba i Pomoc.'));
+    toast(nb(st.w ? (st.n ? 'Jest próba. Teraz drugi krok Pomocy, potem Ściąga.' : 'Jest próba. Teraz oba kroki Pomocy, potem Ściąga.') : st.h ? 'Pomoc już jest. Teraz jedna próba, potem Ściąga.' : 'Ściąga na kłódkę. Najpierw jedna próba i oba kroki Pomocy.'));
     shake($('.ic', b)); buzz(15);
     return;
   }
@@ -502,7 +535,7 @@ function openUnit(id, key) {
   let start = 0;
   if (key) { const k = list.findIndex(c => String(c.id).toLowerCase() === key); if (k >= 0) start = k; }
   else if (S.last && S.last.u === id) start = clamp(S.last.i, 0, list.length - 1);
-  $('#home').hidden = true; $('#unit').hidden = false; closeSheet(); bar();
+  $('#home').hidden = true; $('#unit').hidden = false; closeSheet(); bar(); fitAll();
   cur = -1;
   requestAnimationFrame(() => { f.scrollTop = start * f.clientHeight; setCur(start); f.focus({ preventScroll: true }); });
 }
@@ -520,6 +553,9 @@ function route() {
 
 function bind() {
   window.addEventListener('hashchange', route);
+  let fitT = 0;
+  window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
   $('#bBack').addEventListener('click', () => { location.hash = 'start'; });
   $('#home').addEventListener('click', e => {
     const s = e.target.closest('.story');

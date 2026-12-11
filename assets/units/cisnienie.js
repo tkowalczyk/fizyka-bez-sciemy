@@ -92,6 +92,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'P1', topic: 'A', kind: 'num', ans: 10000, unit: 'N', title: 'Kask w prasie',
       q: 'Lab testuje kask Mietka w prasie hydraulicznej. Zośka naciska mały tłok (5 cm²) siłą 100 N. Kask leży między dużym tłokiem (500 cm²) a sztywną płytą. Z jaką siłą duży tłok ściska kask?',
+      nudge: 'Co jest takie samo pod małym i pod dużym tłokiem prasy?',
       hint: 'Ciśnienie pod oboma tłokami jest takie samo. Ile razy większe pole ma duży tłok? Tyle razy większa jest siła.',
       sol: 'S₂ / S₁ = 500 cm² : 5 cm² = 100, więc F₂ = 100 · 100 N = <b>10 000 N</b>. Tyle, ile waży tona. Kask nie wytrzymał. Mietek chodzi teraz w zapasowym.',
       miss: [[100, 'Tyle razy rośnie siła. Pomnóż to jeszcze przez F₁ = 100 N.'], [1, 'Odwrotnie: większy tłok daje większą siłę, nie mniejszą.'], [20, 'To ciśnienie w N/cm²: 100 N : 5 cm². Pomnóż je przez pole dużego tłoka.'], [50000, 'Pomnożone przez 500 cm², ale trzeba jeszcze podzielić przez 5 cm².']],
@@ -104,6 +105,7 @@ F7.unit('cisnienie', {
       opts: ['Z dziurki naprzeciw tłoka', 'Z dziurek na dole kuli', 'Ze wszystkich jednakowo', 'Z dziurek najbliżej tłoka'],
       why: ['Tłok pcha na wprost, ale woda przenosi nacisk w każdą stronę, nie tylko do przodu.', 'Ciężar wody pomijamy, a nacisk tłoka rozchodzi się po równo.', null, 'Odległość od tłoka nie ma znaczenia. Ciśnienie jest wszędzie takie samo.'],
       q: 'Zośka napełnia wodą szklaną kulę z dziurkami i wciska tłok strzykawki. Mietek stoi obok, żeby było na kogo pryskać. Z których dziurek woda tryska najmocniej? Ciężar samej wody pomijamy.',
+      nudge: 'Co ciecz w zamkniętej kuli robi z naciskiem, który dostaje od tłoka?',
       hint: 'W jakich kierunkach ciecz w zamkniętym naczyniu przenosi nacisk z zewnątrz?',
       sol: 'Prawo Pascala: nacisk z zewnątrz rozchodzi się w cieczy <b>jednakowo we wszystkich kierunkach</b>, więc woda tryska tak samo z każdej dziurki. Mietek jest mokry równomiernie. Sprawdź w następnej symulacji.',
       fig: () => `<rect x="44" y="64" width="62" height="24" fill="${WAT}"/><path d="M40 60V92M40 62H106M40 90H106" stroke="${INK}" stroke-width="3"/><rect x="48" y="65" width="7" height="22" fill="${STEEL}" stroke="${INK}" stroke-width="2"/><rect x="14" y="73" width="34" height="6" fill="${STEEL}" stroke="${INK}" stroke-width="1.5"/><rect x="8" y="62" width="7" height="28" rx="2" fill="${STEEL}" stroke="${INK}" stroke-width="2"/>` +
@@ -135,6 +137,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'P5', topic: 'A', kind: 'num', ans: 600, unit: 'N', title: 'Hamulec wózka',
       q: 'Wózek testowy ma hamulce hydrauliczne. Mietek wciska pedał i tłoczek pompy (4 cm²) naciska płyn siłą 200 N. Tłoczek przy kole ma 12 cm². Z jaką siłą płyn pcha tłoczek przy kole? Pierwszy raz hamuje Mietek, a nie ściana.',
+      nudge: 'Które prawo sprawia, że płyn w przewodach przenosi nacisk z pedału aż do koła?',
       hint: 'Płyn hamulcowy przenosi ciśnienie bez zmian. Ile razy większe pole ma tłoczek przy kole?',
       sol: 'S₂ / S₁ = 12 cm² : 4 cm² = 3, więc F₂ = 3 · 200 N = <b>600 N</b>. Ciśnienie w przewodach: 200 N : 0,0004 m² = 500 000 Pa, czyli 500 kPa. Wózek stanął przed ścianą. W raporcie: „sukces”.',
       miss: [[66.67, 'Odwrotnie: większy tłoczek daje większą siłę.'], [50, 'To ciśnienie w N/cm²: 200 N : 4 cm². Pomnóż je przez 12 cm².'], [2400, 'Pomnożone przez 12 cm², ale trzeba jeszcze podzielić przez 4 cm².']],
@@ -172,6 +175,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'P3', topic: 'A', kind: 'num', ans: 200, unit: 'kPa', title: 'Mietek pod wodą',
       q: 'Zośka opuszcza Mietka na linie 20 m pod powierzchnię jeziora (1000 kg/m³). Producent twierdzi, że Mietek jest wodoszczelny. Jakie ciśnienie hydrostatyczne działa na niego na tej głębokości? Podaj w kPa.',
+      nudge: 'Od czego zależy ciśnienie wody na danej głębokości?',
       hint: 'p = ρ · g · h. Wynik w paskalach podziel przez 1000, żeby mieć kilopaskale.',
       sol: 'p = ρ · g · h = 1000 kg/m³ · 10 N/kg · 20 m = 200 000 Pa = <b>200 kPa</b>. Dwa razy tyle, co cała atmosfera nad jeziorem. Mietek wrócił wodoszczelny. Prawie.',
       miss: [[200000, 'To wynik w paskalach. Zamień na kilopaskale: 1 kPa = 1000 Pa.'], [300, 'To razem z atmosferą. Pytanie jest tylko o ciśnienie samej wody.'], [20000, 'Zabrakło g = 10 N/kg. I jeszcze zamiany na kPa.'], [20, 'Zabrakło g = 10 N/kg we wzorze p = ρ · g · h.']],
@@ -182,6 +186,7 @@ F7.unit('cisnienie', {
       opts: ['W A, walcu', 'W B, rozszerzającym się ku górze', 'W C, zwężającym się ku górze', 'We wszystkich takie samo'],
       why: ['Kształt nie ma znaczenia. Liczy się tylko wysokość słupa wody.', 'Tak obstawiał Mietek. Wody jest więcej, ale ciśnienie zależy od wysokości słupa, a nie od ilości.', 'Węższa góra nic nie zmienia. We wzorze p = ρ · g · h nie ma kształtu.', null],
       q: 'Zośka nalewa wodę do trzech naczyń. Dna mają to samo pole, woda stoi wszędzie na tej samej wysokości. Mietek obstawia B, bo tam najwięcej wody. W którym naczyniu ciśnienie wody na dno jest największe?',
+      nudge: 'Które wielkości naprawdę wchodzą do wzoru na ciśnienie cieczy na dno?',
       hint: 'Spójrz na wzór p = ρ · g · h. Czy jest w nim kształt naczynia albo ilość wody?',
       sol: 'Ciśnienie hydrostatyczne zależy tylko od gęstości cieczy i wysokości słupa. Ciecz i wysokość są te same, więc ciśnienie na dno jest <b>wszędzie takie samo</b>. To paradoks hydrostatyczny. Mietek przegrał zakład. Znowu.',
       fig: () => {
@@ -194,6 +199,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'P6', topic: 'A', kind: 'num', ans: 5, unit: 'm', title: 'Zbiornik z naftą',
       q: 'Zbiornik z naftą (800 kg/m³) nie ma okienka. Czujnik na dnie pokazuje 40 kPa ciśnienia hydrostatycznego. Jak głęboka jest nafta? Mietek zgłosił się, żeby zmierzyć osobiście. Odmówiono.',
+      nudge: 'Jaki wzór łączy ciśnienie na dnie z głębokością cieczy i czego w nim brakuje?',
       hint: 'Przekształć wzór: h = p / (ρ · g). Najpierw 40 kPa = 40 000 Pa.',
       sol: 'h = p / (ρ · g) = 40 000 Pa : (800 kg/m³ · 10 N/kg) = 40 000 : 8000 = <b>5 m</b>. Pięć metrów nafty. Dobrze, że Mietek nie mierzył osobiście.',
       miss: [[0.005, 'Przed dzieleniem zamień kilopaskale na paskale: 40 kPa = 40 000 Pa.'], [4, 'Tak wyszłoby dla wody. Nafta ma 800 kg/m³.'], [50, 'Zabrakło g = 10 N/kg w mianowniku: h = p / (ρ · g).']],
@@ -245,6 +251,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'A1', topic: 'B', kind: 'num', ans: 20, unit: 'N', title: 'Noga na dnie',
       q: 'Zapasowa noga Mietka (stal, 7800 kg/m³, objętość 2 dm³) wpadła do zbiornika z wodą. Leży na dnie, cała pod wodą. Jaka siła wyporu na nią działa?',
+      nudge: 'Od czego zależy siła, z jaką woda wypycha zanurzone ciało?',
       hint: 'F<sub>w</sub> = ρ<sub>cieczy</sub> · g · V. Do wzoru idzie gęstość wody, nie stali. 2 dm³ = 0,002 m³.',
       sol: 'F<sub>w</sub> = 1000 kg/m³ · 10 N/kg · 0,002 m³ = <b>20 N</b>. Stal nic tu nie zmienia: wypór zależy od cieczy i objętości. Noga i tak tonie, bo waży 156 N. Mietek czeka na jednej nodze.',
       miss: [[156, 'To ciężar nogi, policzony z gęstością stali. Do wyporu bierzemy gęstość wody.'], [20000, 'Zamień dm³ na m³: 2 dm³ = 0,002 m³.'], [200, 'Sprawdź zamianę: 1 dm³ = 0,001 m³, więc 2 dm³ = 0,002 m³.'], [2, 'Sprawdź zamianę: 2 dm³ = 0,002 m³, a nie 0,0002 m³.']],
@@ -253,6 +260,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'A2', topic: 'B', kind: 'num', ans: 5, unit: 'N', title: 'Beton na siłomierzu',
       q: 'Zośka wiesza na siłomierzu kawałek betonu z barierki, w którą wjechał Mietek. W powietrzu: 12 N. Cały w wodzie: 7 N. Jaka siła wyporu działa na beton?',
+      nudge: 'Dlaczego siłomierz pokazuje mniej, kiedy beton wejdzie do wody?',
       hint: 'Woda pcha beton w górę, więc wskazanie maleje. O ile zmalało?',
       sol: 'F<sub>w</sub> = 12 N − 7 N = <b>5 N</b>. Z tego wychodzi też objętość: V = 5 N : (1000 kg/m³ · 10 N/kg) = 0,0005 m³, czyli 0,5 dm³. Barierka miała więcej. Teraz ma mniej.',
       miss: [[19, 'Wypór działa w górę i zmniejsza wskazanie. Odejmij zamiast dodawać.'], [7, '7 N to wskazanie w wodzie. Szukamy różnicy wskazań.'], [12, '12 N to ciężar w powietrzu. Szukamy różnicy wskazań.']],
@@ -263,6 +271,7 @@ F7.unit('cisnienie', {
       opts: ['Styropian, 30 kg/m³', 'Drewno sosnowe, 500 kg/m³', 'Lód, 920 kg/m³', 'Aluminium, 2700 kg/m³'],
       why: ['Styropian jest ponad 30 razy rzadszy od wody. Pływa prawie cały nad nią.', 'Drewno ma połowę gęstości wody, więc pływa zanurzone mniej więcej do połowy.', 'Blisko, ale 920 to mniej niż 1000. Lód pływa, choć prawie cały siedzi pod wodą.', null],
       q: 'Mietek wrzuca do zbiornika z wodą (1000 kg/m³) cztery rzeczy z labu. Które z nich zatonie?',
+      nudge: 'Co trzeba porównać, żeby wiedzieć, czy coś zatonie?',
       hint: 'Porównaj gęstość każdej rzeczy z gęstością wody. Co jest gęstsze od wody, tonie.',
       sol: 'Ciało tonie, gdy jest gęstsze od cieczy. Tylko <b>aluminium</b> (2700 kg/m³) ma większą gęstość niż woda. Lód pływa, choć prawie cały siedzi pod wodą. Mietek wyłowił wszystko. Aluminium najdłużej.',
       fig: () => tank(10, 70, 220, 74, 96) + [['A', '#fff', 22, 18], ['B', '#E0AE66', 40, 12], ['C', '#E4F5FF', 22, 22], ['D', STEEL, 26, 14]].map(([n, c, w, h], j) => {
@@ -274,6 +283,7 @@ F7.unit('cisnienie', {
       opts: ['Zanurzy się głębiej', 'Wynurzy się trochę', 'Zanurzenie się nie zmieni', 'Barka zatonie'],
       why: ['Odwrotnie. Gęstsza woda daje większy wypór z tej samej objętości.', null, 'Ciężar ten sam, ale woda gęstsza. Wystarczy mniejsza część pod wodą.', 'Morze jest gęstsze od rzeki, więc niesie lepiej, nie gorzej.'],
       q: 'Barka z Mietkiem na pokładzie płynie rzeką (1000 kg/m³) i wpływa do morza (1030 kg/m³). Ładunek się nie zmienia. Co stanie się z jej zanurzeniem?',
+      nudge: 'Co się nie zmienia, kiedy barka przepływa z rzeki do morza?',
       hint: 'Barka pływa, więc wypór równa się jej ciężarowi. Ciężar się nie zmienia. Co, jeśli ciecz jest gęstsza?',
       sol: 'Pływająca barka: F<sub>w</sub> = Q. Ciężar się nie zmienia, więc wypór też nie. Skoro F<sub>w</sub> = ρ · g · V<sub>zan</sub>, przy gęstszej wodzie wystarczy mniejsza objętość zanurzona. Barka <b>trochę się wynurzy</b>. Mietek tego nie zauważył. Miał chorobę morską.',
       fig: () => `<path d="M24 84H120L108 110H36Z" fill="${RED}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` + put(dummy({}), 70, 84, .46) + pool(0, 96, 120, 54, WAT, .8) + pool(120, 96, 120, 54, '#5DB7C7', .8) +
@@ -281,6 +291,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'A5', topic: 'B', kind: 'num', ans: 92, unit: '%', title: 'Lód w szklance',
       q: 'Zośka wrzuca kostkę lodu (920 kg/m³) do szklanki wody (1000 kg/m³). Kostka pływa. Jaka część jej objętości jest pod wodą? Podaj w procentach.',
+      nudge: 'Jaki warunek spełnia każde ciało, które spokojnie pływa?',
       hint: 'Ciało pływające: V<sub>zan</sub> / V = ρ<sub>ciała</sub> / ρ<sub>cieczy</sub>.',
       sol: 'Pływa, więc Q = F<sub>w</sub>: ρ<sub>lodu</sub> · V · g = ρ<sub>wody</sub> · V<sub>zan</sub> · g. Stąd V<sub>zan</sub> / V = 920 : 1000 = 0,92 = <b>92%</b>. Nad wodą wystaje tylko 8%. Z górami lodowymi jest podobnie, dlatego statki ich nie lubią.',
       miss: [[0.92, 'Dobrze liczone, ale podaj wynik w procentach.'], [8, '8% to część nad wodą. Pytanie jest o część zanurzoną.'], [108.7, 'Odwrotnie: gęstość lodu przez gęstość wody.']],
@@ -291,6 +302,7 @@ F7.unit('cisnienie', {
       opts: ['Zatonie', 'Będzie pływać, częściowo zanurzona', 'Zawiśnie cała pod powierzchnią', 'Wyskoczy z wody i odleci'],
       why: ['Ciężar to 30 N, a cała pod wodą dostałaby 40 N wyporu. Za dużo, żeby tonąć.', null, 'Tak byłoby, gdyby wypór całej boi równał się ciężarowi. 40 N to więcej niż 30 N.', 'Wypór działa tylko na część pod wodą. Nad wodą go nie ma, więc boja nie odleci.'],
       q: 'Mietek dostaje do testów boję: masa 3 kg, objętość 4 dm³. Wrzuca ją do jeziora. Co zrobi boja?',
+      nudge: 'Jakie dwie siły walczą o boję i jak je uczciwie porównać?',
       hint: 'Policz ciężar boi i wypór, gdy cała jest pod wodą. Porównaj.',
       sol: 'Q = 3 kg · 10 N/kg = 30 N. Cała pod wodą: F<sub>w</sub> = 1000 · 10 · 0,004 = 40 N. Wypór może przekroczyć ciężar, więc boja wypłynie i <b>będzie pływać</b>, zanurzona w 3/4 objętości (wtedy F<sub>w</sub> = 30 N). Boja zdała test. Mietek wpisał to sobie.',
       fig: () => pool(0, 108, 180, 42) + `<rect x="176" y="100" width="64" height="8" fill="#C98B4E" stroke="${INK}" stroke-width="2"/><path d="M188 108V150M228 108V150" stroke="${INK}" stroke-width="4"/>` + put(dummy({ fx: '!' }), 210, 100, .5) +
@@ -313,6 +325,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W1', topic: 'C', kind: 'num', ans: 60, unit: 'N', title: 'Auto Szefa na podnośniku',
       q: 'Auto Szefa (1200 kg) stoi na dużym tłoku podnośnika hydraulicznego o polu 800 cm². Mały tłok pompy ma 4 cm². Z jaką siłą Mietek musi naciskać mały tłok, żeby unieść auto? Ciężar tłoków pomijamy.',
+      nudge: 'Jaka siła naciska na duży tłok i co łączy ją z siłą na małym?',
       hint: 'Krok 1: ciężar auta, Q = m · g.<br>Krok 2: ciśnienie w oleju, p = Q / S₂, z polem w m²: 800 cm² = 0,08 m².<br>Krok 3: siła na mały tłok, F₁ = p · S₁, gdzie 4 cm² = 0,0004 m².',
       sol: 'Q = 1200 kg · 10 N/kg = 12 000 N.<br>p = 12 000 N : 0,08 m² = 150 000 Pa = 150 kPa.<br>F₁ = 150 000 Pa · 0,0004 m² = <b>60 N</b>.<br>Coś za coś: żeby auto wjechało 2 cm w górę, mały tłok musi przejść łącznie 2 cm · 800 : 4 = 400 cm, czyli 4 m. Dlatego się pompuje. Długo.',
       miss: [[12000, 'To wynik z kroku 1: ciężar auta. Teraz policz ciśnienie w oleju i siłę na mały tłok.'], [150000, 'To ciśnienie z kroku 2, w paskalach. Pomnóż je jeszcze przez pole małego tłoka.'], [150, 'To ciśnienie z kroku 2, w kPa. Pomnóż je przez pole małego tłoka w m².'], [600, 'Sprawdź zamianę: 4 cm² = 0,0004 m².'], [6, 'Dziesięć razy za mało. Sprawdź ciężar (Q = m · g) i zamianę 4 cm² = 0,0004 m².']],
@@ -321,6 +334,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W2', topic: 'C', kind: 'num', ans: 12.5, unit: 'razy', title: 'Słoń kontra szpilki',
       q: 'Lab testuje nową podłogę. Najpierw wchodzi słoń: 4000 kg, cztery stopy po 0,1 m². Potem Zośka w szpilkach: 50 kg, połowa ciężaru na dwóch obcasach po 1 cm². Ile razy większe ciśnienie wywierają obcasy niż stopy słonia?',
+      nudge: 'Na jaką powierzchnię rozkłada się ciężar słonia, a na jaką ciężar Zośki?',
       hint: 'Krok 1: ciśnienie słonia, p₁ = m · g / S, gdzie S = 4 · 0,1 m².<br>Krok 2: siła na obcasy, połowa z 50 kg · 10 N/kg.<br>Krok 3: ciśnienie obcasów, p₂ = F / S, gdzie S = 2 cm² = 0,0002 m².<br>Krok 4: podziel p₂ przez p₁.',
       sol: 'Słoń: Q = 40 000 N, S = 0,4 m², p₁ = 100 000 Pa = 100 kPa.<br>Zośka: Q = 500 N, na obcasy 250 N, S = 0,0002 m², p₂ = 1 250 000 Pa = 1250 kPa.<br>p₂ : p₁ = <b>12,5</b>. Zośka jest 80 razy lżejsza, a naciska mocniej. Podłoga zapamiętała Zośkę, słonia nie.',
       miss: [[40000, 'To wynik z kroku 1: ciężar słonia. Dalej ciśnienie i porównanie.'], [100, 'To ciśnienie słonia w kPa. Policz jeszcze ciśnienie obcasów i podziel.'], [1250, 'To ciśnienie obcasów w kPa. Podziel je przez ciśnienie słonia.'], [0.08, 'Odwrotnie: ciśnienie obcasów przez ciśnienie słonia.'], [25, 'Na obcasy przypada tylko połowa ciężaru Zośki.'], [3.125, 'Słoń stoi na czterech nogach: S = 4 · 0,1 m² = 0,4 m².']],
@@ -328,6 +342,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W3', topic: 'C', kind: 'num', ans: 20, unit: 'm', title: 'Trzy atmosfery',
       q: 'Nad jeziorem ciśnienie atmosferyczne wynosi 100 kPa. Zośka opuszcza Mietka z czujnikiem, aż łączne ciśnienie (powietrza i wody razem) będzie trzy razy większe niż na powierzchni. Na jakiej głębokości jest wtedy Mietek? Woda: 1000 kg/m³.',
+      nudge: 'Jaka część łącznego ciśnienia pochodzi od samej wody?',
       hint: 'Krok 1: łączne ciśnienie, 3 · 100 kPa.<br>Krok 2: ile z tego daje sama woda? Odejmij ciśnienie atmosferyczne.<br>Krok 3: h = p / (ρ · g), z ciśnieniem w paskalach.',
       sol: 'p<sub>całk</sub> = 3 · 100 kPa = 300 kPa.<br>Woda: p = 300 kPa − 100 kPa = 200 kPa = 200 000 Pa.<br>h = 200 000 Pa : (1000 kg/m³ · 10 N/kg) = <b>20 m</b>. Każde 10 m wody dokłada mniej więcej jedną atmosferę. Mietek zaliczył dwie.',
       miss: [[300, 'To wynik z kroku 1: łączne ciśnienie w kPa. Szukamy głębokości.'], [200, 'To ciśnienie samej wody z kroku 2. Teraz h = p / (ρ · g).'], [30, 'Atmosfera nie pochodzi od wody. Odejmij 100 kPa przed liczeniem h.'], [0.02, 'Zamień kPa na Pa przed dzieleniem: 200 kPa = 200 000 Pa.'], [0.03, 'Dwa błędy naraz: odejmij atmosferę i zamień kPa na Pa.']],
@@ -336,6 +351,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W4', topic: 'C', kind: 'num', ans: 7725, unit: 'kg', title: 'Okienko łodzi',
       q: 'Mietek płynie łodzią badawczą 150 m pod powierzchnią morza (1030 kg/m³). Patrzy przez okienko o polu 0,05 m². W środku jest zwykłe powietrze, więc okno trzyma tylko ciśnienie wody. Jaka masa położona na okienku naciskałaby na nie tak samo?',
+      nudge: 'Jak przejść od ciśnienia wody do siły na okienko, a od siły do masy?',
       hint: 'Krok 1: ciśnienie wody, p = ρ · g · h.<br>Krok 2: siła nacisku na okienko, F = p · S.<br>Krok 3: masa o takim ciężarze, m = F / g.',
       sol: 'p = 1030 kg/m³ · 10 N/kg · 150 m = 1 545 000 Pa.<br>F = 1 545 000 Pa · 0,05 m² = 77 250 N.<br>m = 77 250 N : 10 N/kg = <b>7725 kg</b>. Ponad 7 ton na małym okienku. Mietek patrzy teraz w drugą stronę.',
       miss: [[77250, 'To siła z kroku 2. Zamień ją jeszcze na masę: m = F / g.'], [1545, 'To ciśnienie z kroku 1 w kPa. Dalej: siła na okienko, potem masa.'], [1545000, 'To ciśnienie z kroku 1 w paskalach. Dalej: siła na okienko, potem masa.'], [7500, 'Tak wychodzi dla słodkiej wody. Morze ma 1030 kg/m³.'], [7.725, 'Ciśnienie podstaw w paskalach, nie w kilopaskalach.'], [772.5, 'Zabrakło g w kroku 1: p = ρ · g · h.']],
@@ -343,6 +359,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W5', topic: 'C', kind: 'num', ans: 2600, unit: 'kg/m³', title: 'Skała z Księżyca',
       q: 'Szef kupił w internecie „skałę z Księżyca”. Zośka sprawdza ją siłomierzem: w powietrzu 6,5 N, cała w wodzie 4 N. Jaka jest gęstość skały?',
+      nudge: 'Co mówi różnica wskazań siłomierza w powietrzu i w wodzie?',
       hint: 'Krok 1: masa, m = Q / g.<br>Krok 2: wypór, czyli różnica wskazań.<br>Krok 3: objętość, V = F<sub>w</sub> / (ρ<sub>wody</sub> · g), w m³.<br>Krok 4: gęstość, ρ = m / V.',
       sol: 'm = 6,5 N : 10 N/kg = 0,65 kg.<br>F<sub>w</sub> = 6,5 N − 4 N = 2,5 N.<br>V = 2,5 N : (1000 kg/m³ · 10 N/kg) = 0,00025 m³.<br>ρ = 0,65 kg : 0,00025 m³ = <b>2600 kg/m³</b>. Tyle co granit. Szef nie chce o tym rozmawiać.',
       miss: [[0.65, 'To masa z kroku 1. Dalej wypór, objętość i gęstość.'], [2.5, 'To wypór z kroku 2. Dalej objętość i gęstość.'], [0.00025, 'To objętość z kroku 3. Ostatni krok: ρ = m / V.'], [0.25, 'To objętość w dm³. Ostatni krok: ρ = m / V, z objętością w m³.'], [2.6, 'Objętość podstaw w m³, nie w dm³.'], [1600, 'Do masy bierzemy ciężar w powietrzu, 6,5 N, a nie wskazanie w wodzie.'], [26000, 'To ciężar przez objętość. Najpierw masa: m = Q / g = 0,65 kg.']],
@@ -351,6 +368,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W6', topic: 'C', kind: 'num', ans: 800, unit: 'kg/m³', title: 'Kanister bez etykiety',
       q: 'W labie stoi kanister bez etykiety. Zośka bada ciecz walcem na siłomierzu: w powietrzu 5,4 N, cały w wodzie 3,4 N, cały w tajemniczej cieczy 3,8 N. Jaka jest gęstość cieczy? Mietek chciał ją powąchać. Nie pozwolono.',
+      nudge: 'Po co mierzyć walec w wodzie, skoro pytanie jest o tajemniczą ciecz?',
       hint: 'Krok 1: wypór w wodzie, 5,4 N − 3,4 N.<br>Krok 2: objętość walca, V = F<sub>w</sub> / (ρ<sub>wody</sub> · g).<br>Krok 3: wypór w cieczy, 5,4 N − 3,8 N.<br>Krok 4: ρ = F<sub>w</sub> / (g · V), z wyporem w cieczy.',
       sol: 'Wypór w wodzie: 2 N, więc V = 2 N : (1000 kg/m³ · 10 N/kg) = 0,0002 m³.<br>Wypór w cieczy: 5,4 N − 3,8 N = 1,6 N.<br>ρ = 1,6 N : (10 N/kg · 0,0002 m³) = <b>800 kg/m³</b>. Może to być nafta. Szybciej: ρ = 1000 kg/m³ · 1,6 : 2. Dobrze, że Mietek nie wąchał.',
       miss: [[2, 'To wypór w wodzie z kroku 1. Dalej objętość, wypór w cieczy i gęstość.'], [0.0002, 'To objętość walca z kroku 2. Dalej wypór w cieczy i gęstość.'], [0.2, 'To objętość w dm³. Do gęstości potrzebne są m³ i wypór w cieczy.'], [1.6, 'To wypór w cieczy z kroku 3. Ostatni krok: ρ = F<sub>w</sub> / (g · V).'], [0.8, 'Objętość podstaw w m³: 0,2 dm³ = 0,0002 m³.'], [1250, 'Odwrotnie: wypór w cieczy przez wypór w wodzie, razy 1000 kg/m³.'], [1900, 'Do wzoru idzie wypór w cieczy (5,4 N − 3,8 N), a nie wskazanie siłomierza.']],
@@ -361,6 +379,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W7', topic: 'C', kind: 'num', ans: 8, unit: 'manekinów', title: 'Tratwa dla manekinów',
       q: 'Lab zbił tratwę z 8 sosnowych bali, każdy 0,1 m³ (500 kg/m³). Pływa po jeziorze (1000 kg/m³). Ile manekinów dziecięcych po 45 kg może wejść na tratwę, żeby nie zanurzyła się cała? Mietek ma 75 kg, więc czeka na brzegu.',
+      nudge: 'Jaki największy wypór może dać tratwa i ile z niego zjada ona sama?',
       hint: 'Krok 1: masa tratwy, m = ρ · V, gdzie V = 8 · 0,1 m³.<br>Krok 2: największy wypór, gdy cała tratwa jest pod wodą.<br>Krok 3: wypór minus ciężar tratwy to ciężar ładunku. Zamień go na kg.<br>Krok 4: podziel przez 45 kg i zaokrąglij w dół.',
       sol: 'V = 0,8 m³, m = 500 kg/m³ · 0,8 m³ = 400 kg, czyli Q = 4000 N.<br>Największy wypór: 1000 kg/m³ · 10 N/kg · 0,8 m³ = 8000 N.<br>Na ładunek zostaje 8000 N − 4000 N = 4000 N, czyli 400 kg.<br>400 kg : 45 kg ≈ 8,9, więc <b>8 manekinów</b>. Dziewiąty zatopiłby wszystkich. Mietek na brzegu czuje się mniej pominięty.',
       miss: [[400, 'To masa tratwy z kroku 1 albo ładunek z kroku 3. Podziel ładunek przez 45 kg.'], [8000, 'To największy wypór z kroku 2. Odejmij ciężar tratwy i zamień na kg.'], [9, 'Dziewiąty manekin przeciąży tratwę: 9 · 45 kg = 405 kg, a to więcej niż 400 kg.'], [8.9, 'Manekiny dzielą się tylko na całe. Zaokrąglij w dół.'], [17, 'Zapomniany ciężar samej tratwy. Ją też musi utrzymać wypór.'], [17.8, 'Zapomniany ciężar samej tratwy. Ją też musi utrzymać wypór.']],
@@ -369,6 +388,7 @@ F7.unit('cisnienie', {
 
     { type: 'task', id: 'W8', topic: 'C', kind: 'num', ans: 2.36, unit: 'kg', title: 'Balon z helem',
       q: 'Lab wypuszcza balon meteorologiczny: 3 m³ helu (0,18 kg/m³), powłoka 1 kg. Powietrze ma gęstość 1,3 kg/m³. Wypór działa też w gazach. Jaką największą masę przyrządów uniesie balon? Mietek się zgłosił. Za ciężki.',
+      nudge: 'Co pcha balon w górę, a co ciągnie go w dół, oprócz przyrządów?',
       hint: 'Krok 1: wypór powietrza, F<sub>w</sub> = ρ<sub>powietrza</sub> · g · V.<br>Krok 2: ciężar helu: m = ρ<sub>helu</sub> · V, potem Q = m · g.<br>Krok 3: od wyporu odejmij ciężar helu i powłoki (10 N).<br>Krok 4: zamień wynik na masę.',
       sol: 'F<sub>w</sub> = 1,3 kg/m³ · 10 N/kg · 3 m³ = 39 N.<br>Hel: 0,18 kg/m³ · 3 m³ = 0,54 kg, czyli 5,4 N. Powłoka: 10 N.<br>Na przyrządy zostaje 39 N − 5,4 N − 10 N = 23,6 N, czyli <b>2,36 kg</b>. Mietek ma 75 kg. Zostaje na ziemi.',
       miss: [[39, 'To wypór z kroku 1. Odejmij jeszcze ciężar helu i powłoki.'], [5.4, 'To ciężar helu z kroku 2. Dalej: wypór minus hel minus powłoka.'], [23.6, 'To ciężar przyrządów w niutonach. Zamień na masę: m = Q / g.'], [3.36, 'Zapomniana powłoka: 1 kg, czyli 10 N.'], [2.9, 'Zapomniany ciężar helu: 5,4 N.'], [3.9, 'To sam wypór zamieniony na kg. Odejmij hel i powłokę.'], [0.54, 'To masa helu. Dalej: wypór minus hel minus powłoka.']],

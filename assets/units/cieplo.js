@@ -120,6 +120,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'E3', topic: 'A', kind: 'num', ans: 300, unit: 'K', title: 'Czujnik w kelwinach',
       q: 'W komorze testowej jest 27 °C. Czujnik w głowie Mietka podaje temperaturę tylko w kelwinach, bo tak go ustawił Szef. Ile pokaże?',
+      nudge: 'Gdzie leży zero na skali Kelvina, a gdzie na skali Celsjusza?',
       hint: 'T [K] = t [°C] + 273.',
       sol: 'T = 27 + 273 = <b>300 K</b>. Zmiana o 1 °C to zmiana o 1 K. Skala Kelvina zaczyna się od zera bezwzględnego, czyli −273 °C. Zimniej się nie da.',
       miss: [[246, 'Do stopni Celsjusza trzeba 273 dodać, a nie odjąć.'], [-246, 'Do stopni Celsjusza trzeba 273 dodać, a nie odjąć.'], [27, 'To dalej stopnie Celsjusza. Dodaj 273.']],
@@ -129,6 +130,7 @@ F7.unit('cieplo', {
       opts: ['Lina oddała dłoniom ciepło', 'Praca przy pokonywaniu tarcia', 'Ciepło od lamp w hali', 'Nic, temperatura nie mogła wzrosnąć'],
       why: ['Lina jest zimniejsza od dłoni. Ciepło płynie od cieplejszego do zimniejszego, nie odwrotnie.', null, 'Lampy wiszą wysoko i grzeją słabo. Dłonie nagrzały się dopiero przy zjeździe.', 'Wzrosła, i to sporo. Energię wewnętrzną zwiększa też praca.'],
       q: 'Test ewakuacji: Mietek zjeżdża po linie z trzeciego piętra. Lina jest zimna, a na dole dłonie Mietka są gorące. Nic ciepłego ich nie dotykało. Co je ogrzało?',
+      nudge: 'Jak ciało może się nagrzać, chociaż nie dotyka niczego cieplejszego?',
       hint: 'Lina była zimna, więc nie mogła dać ciepła. Jest drugi sposób na zwiększenie energii wewnętrznej.',
       sol: 'Zjeżdżając, Mietek pokonuje tarcie, czyli <b>wykonuje pracę</b>. Ta praca zwiększa energię wewnętrzną dłoni, więc rośnie ich temperatura. Tak samo grzeją się dłonie pocierane o siebie zimą.',
       fig: () => `<rect x="8" y="6" width="56" height="140" fill="#EDEDED" stroke="${INK}" stroke-width="2.5"/>` + [18, 60, 102].map(y => `<rect x="20" y="${y}" width="32" height="26" rx="2" fill="#CFEFFF" stroke="${INK}" stroke-width="2"/>`).join('') +
@@ -165,6 +167,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'E1', topic: 'A', kind: 'num', ans: 420, unit: 'kJ', title: 'Herbata dla Szefa',
       q: 'Szef pije herbatę tylko o temperaturze 70 °C. Zośka grzeje 2 kg wody od 20 °C do 70 °C, bo herbatę pije cały lab. Ile ciepła trzeba dostarczyć? Wynik podaj w kJ.',
+      nudge: 'O ile stopni trzeba ogrzać wodę i od czego jeszcze zależy potrzebne ciepło?',
       hint: 'Najpierw ΔT = 70 °C − 20 °C. Potem Q = m · c · ΔT, a wynik w dżulach podziel przez 1000.',
       sol: 'ΔT = 50 °C. Q = 2 kg · 4200 J/(kg·°C) · 50 °C = 420 000 J = <b>420 kJ</b>. Szef dostaje herbatę. Mówi, że za słaba.',
       miss: [[420000, 'To wynik w dżulach. Zamień na kilodżule: 1 kJ = 1000 J.'], [588, 'Woda ma na starcie 20 °C, więc ΔT = 50 °C, a nie 70 °C.'], [588000, 'ΔT = 70 − 20 = 50 °C. I jeszcze zamiana na kJ.'], [210, 'Wody są 2 kg, nie 1 kg.']],
@@ -173,6 +176,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'E4', topic: 'A', kind: 'num', ans: 900, unit: 'J/(kg·°C)', title: 'Część bez metki',
       q: 'Część zamienna do Mietka przyszła z serwisu bez metki. Klocek z tego metalu ma 0,5 kg. Pobrał 9000 J ciepła i ogrzał się o 20 °C. Jakie jest ciepło właściwe tego metalu?',
+      nudge: 'Czego szukasz w dobrze znanym wzorze na ciepło i jak go obrócić?',
       hint: 'Przekształć wzór: c = Q / (m · ΔT).',
       sol: 'c = Q / (m · ΔT) = 9000 J : (0,5 kg · 20 °C) = 9000 : 10 = <b>900 J/(kg·°C)</b>. To aluminium. Szef twierdził, że tytan.',
       miss: [[90000, 'Q trzeba podzielić przez iloczyn m · ΔT, a nie mnożyć.'], [225, 'Podziel Q przez iloczyn m · ΔT = 0,5 · 20 = 10.'], [18000, 'A przyrost temperatury? Podziel jeszcze przez 20 °C.'], [450, 'A masa? Podziel jeszcze przez 0,5 kg. Wyszło żelazo, a to nie żelazo.']],
@@ -182,6 +186,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'E5', topic: 'A', kind: 'num', ans: 168, unit: 's', title: 'Czajnik w labie',
       q: 'Czajnik w labie ma moc 2000 W. Zośka gotuje w nim 1 kg wody od 20 °C do 100 °C. Ile sekund to trwa, jeśli całe ciepło idzie do wody? c<sub>wody</sub> = 4200 J/(kg·°C).',
+      nudge: 'Ile ciepła potrzebuje woda i co moc czajnika mówi o tempie jego dostarczania?',
       hint: 'Najpierw Q = m · c · ΔT. Moc 2000 W to 2000 J w każdej sekundzie, więc t = Q / P.',
       sol: 'Q = 1 kg · 4200 J/(kg·°C) · 80 °C = 336 000 J. t = Q / P = 336 000 J : 2000 W = <b>168 s</b>, czyli 2 min 48 s. Prawdziwy czajnik grzeje dłużej, bo część ciepła ucieka do otoczenia.',
       miss: [[336000, 'To ciepło Q w dżulach. Podziel je jeszcze przez moc.'], [210, 'Woda ma na starcie 20 °C, więc ΔT = 80 °C, a nie 100 °C.'], [2.8, 'Pytanie jest o sekundy, nie o minuty.']],
@@ -191,6 +196,7 @@ F7.unit('cieplo', {
       opts: ['Piasek dostaje więcej słońca', 'Woda jest cięższa od piasku', 'Woda ma dużo większe ciepło właściwe', 'Piasek ma większą gęstość'],
       why: ['Słońce świeci na plażę i na morze tak samo. Różnica jest w substancjach.', 'Ciężar nie decyduje, jak szybko coś się grzeje. Decyduje ciepło właściwe.', null, 'Gęstość nie mówi, ile ciepła trzeba na 1 °C. To mówi ciepło właściwe.'],
       q: 'Wyjazd labu nad morze. Mietek robi za parawan. Piasek parzy w stopy, a woda w morzu jest chłodna, choć słońce grzeje je tak samo. Dlaczego?',
+      nudge: 'Skoro słońce daje obu tyle samo, czym piasek i woda różnią się przy nagrzewaniu?',
       hint: 'Zobacz symulację „Kuchenka w labie”: ta sama masa, to samo ciepło, różne substancje.',
       sol: 'Woda ma bardzo duże ciepło właściwe: 4200 J/(kg·°C), piasek około 800. Żeby ogrzać ją o 1 °C, trzeba dużo więcej ciepła. Dlatego <b>woda nagrzewa się wolniej</b>, ale też wolniej stygnie. Wieczorem będzie na odwrót.',
       fig: () => `<rect x="0" y="92" width="120" height="58" fill="${SAND}"/><rect x="120" y="92" width="120" height="58" fill="${WAT}"/><path d="M134 106q8 -6 16 0t16 0M196 104q8 -6 16 0t16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + ground(92, 0, 120) +
@@ -218,6 +224,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'E7', topic: 'A', kind: 'num', ans: 30, unit: '°C', title: 'Kąpiel po teście',
       q: 'Mietek wraca z testu w błocie. Zośka nalewa mu kąpiel: 20 kg wody o 10 °C z kranu i 10 kg wody o 70 °C z bojlera. Jaka będzie temperatura wody po wymieszaniu? Straty ciepła pomijamy.',
+      nudge: 'Co gorąca woda oddaje zimnej i kiedy ta wymiana się kończy?',
       hint: 'Ciepło oddane przez gorącą wodę = ciepło pobrane przez zimną. Dla samej wody: t = (m₁ · t₁ + m₂ · t₂) / (m₁ + m₂).',
       sol: 'Bilans cieplny: 10 · (70 − t) = 20 · (t − 10), więc 700 − 10t = 20t − 200, czyli 30t = 900 i t = <b>30 °C</b>. Wynik wypada bliżej temperatury zimnej wody, bo jest jej więcej. Mietek nie narzeka. Nie ma czym.',
       miss: [[40, 'Zwykła średnia działa tylko dla równych mas. Zimnej wody jest dwa razy więcej.'], [50, 'Masy się zamieniły: zimnej wody jest 20 kg, gorącej 10 kg.']],
@@ -272,6 +279,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'S1', topic: 'B', kind: 'num', ans: 668, unit: 'kJ', title: 'Lód na czujniki',
       q: 'Po teście w saunie Zośka obkłada czujniki Mietka lodem: 2 kg lodu o temperaturze 0 °C. Ile ciepła pobierze ten lód, zanim cały się stopi? Wynik podaj w kJ.',
+      nudge: 'Czy ten lód musi się jeszcze ogrzać, zanim zacznie się topić?',
       hint: 'Lód ma już temperaturę topnienia, więc liczymy tylko Q = m · c<sub>t</sub>.',
       sol: 'Q = m · c<sub>t</sub> = 2 kg · 334 000 J/kg = 668 000 J = <b>668 kJ</b>. Przez całe topnienie lód ma 0 °C. Całe to ciepło zabiera czujnikom Mietka.',
       miss: [[668000, 'To wynik w dżulach. Zamień na kilodżule.'], [334, 'Tyle pobiera 1 kg lodu. Tu są 2 kg.'], [167, 'Masę trzeba pomnożyć przez c<sub>t</sub>, a nie dzielić.']],
@@ -282,6 +290,7 @@ F7.unit('cieplo', {
       opts: ['Termometr się zepsuł', 'Palnik na chwilę zgasł', 'Lód przestał pobierać ciepło', 'Ciepło rozrywa wiązania cząsteczek'],
       why: ['Termometr jest sprawny. Po stopieniu lodu znowu pokaże wzrost.', 'Palnik działa cały czas. Ciepło płynie, tylko temperatura stoi.', 'Pobiera, i to dużo. Tyle że to ciepło nie podnosi temperatury.', null],
       q: 'Mietek grzeje lód na palniku i co minutę zapisuje temperaturę. Przez kilka minut termometr pokazuje 0 °C, choć palnik cały czas działa. Mietek zgłasza awarię. Dlaczego temperatura nie rośnie?',
+      nudge: 'Na co może iść ciepło z palnika, jeśli nie na podnoszenie temperatury?',
       hint: 'Co dzieje się z lodem w tym czasie? Zobacz symulację „Od lodu do pary”.',
       sol: 'Trwa <b>topnienie</b>. Ciepło idzie na rozrywanie wiązań w krysztale lodu, a nie na przyspieszanie cząsteczek, więc temperatura stoi. Wzrośnie dopiero, gdy cały lód się stopi. Termometr wraca z serwisu z dopiskiem „sprawny”.',
       fig: () => `<path d="M40 112L74 82H170L214 26" fill="none" stroke="${RED}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 82H170" stroke="#bbb" stroke-width="2" stroke-dasharray="4 4"/><path d="M40 12V126H230" fill="none" stroke="${INK}" stroke-width="2.5"/>` +
@@ -289,6 +298,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'S4', topic: 'B', kind: 'num', ans: 1130, unit: 'kJ', title: 'Garnek bez nadzoru',
       q: 'Mietek miał pilnować garnka z 0,5 kg wrzącej wody. Przewijał telefon. Ile ciepła trzeba dostarczyć, żeby cała ta woda wyparowała? Woda ma już 100 °C. Wynik podaj w kJ.',
+      nudge: 'Która wielkość mówi, ile ciepła trzeba na wyparowanie każdego kilograma wody?',
       hint: 'Q = m · c<sub>p</sub>, gdzie c<sub>p</sub> = 2 260 000 J/kg.',
       sol: 'Q = 0,5 kg · 2 260 000 J/kg = 1 130 000 J = <b>1130 kJ</b>. To ponad pięć razy więcej, niż trzeba na ogrzanie tej wody od 0 °C do 100 °C. Czasu było dużo. Mietek go nie zmarnował: przewinął cały feed.',
       miss: [[1130000, 'To wynik w dżulach. Zamień na kilodżule.'], [2260, 'Tyle trzeba na 1 kg wody. Tu jest 0,5 kg.'], [4520, 'Masę trzeba pomnożyć przez c<sub>p</sub>, a nie dzielić.'], [210, 'To ciepło na ogrzanie tej wody od 0 °C do 100 °C. Tu woda już wrze i ma wyparować.']],
@@ -297,6 +307,7 @@ F7.unit('cieplo', {
 
     { type: 'task', id: 'S5', topic: 'B', kind: 'num', ans: 355, unit: 'kJ', title: 'Lód z zamrażarki',
       q: 'Zośka wyjmuje z zamrażarki labu 1 kg lodu o temperaturze −10 °C. Ile ciepła trzeba, żeby zamienić go w wodę o temperaturze 0 °C? Wynik podaj w kJ.',
+      nudge: 'Przez ile etapów musi przejść lód z zamrażarki, zanim stanie się wodą?',
       hint: 'Dwa etapy. 1) Ogrzanie lodu do 0 °C: Q₁ = m · c<sub>lodu</sub> · ΔT. 2) Topnienie: Q₂ = m · c<sub>t</sub>. Dodaj je.',
       sol: 'Q₁ = 1 kg · 2100 J/(kg·°C) · 10 °C = 21 000 J. Q₂ = 1 kg · 334 000 J/kg = 334 000 J. Razem Q = 355 000 J = <b>355 kJ</b>. Prawie całe ciepło idzie na samo topnienie.',
       miss: [[334, 'To tylko topnienie. Najpierw trzeba jeszcze ogrzać lód od −10 °C do 0 °C.'], [21, 'To tylko ogrzanie lodu. Dodaj ciepło topnienia.'], [355000, 'To wynik w dżulach. Zamień na kilodżule.'], [376, 'Lód ma ciepło właściwe 2100 J/(kg·°C), a nie 4200 jak woda.']],
@@ -332,6 +343,7 @@ F7.unit('cieplo', {
       opts: ['Krzepnięcie', 'Skraplanie', 'Resublimacja', 'Sublimacja'],
       why: ['Krzepnięcie to ciecz → ciało stałe. Tu nie było etapu wody.', 'Skraplanie to gaz → ciecz. Tu od razu powstał lód.', null, 'Sublimacja idzie w drugą stronę: ciało stałe → gaz.'],
       q: 'Mroźny poranek, −10 °C. Szyba auta Szefa jest pokryta szronem, a Mietek już skrobie. Para wodna z powietrza zamieniła się od razu w lód, bez etapu wody. Jak nazywa się ta przemiana?',
+      nudge: 'Jaki stan skupienia był na początku, jaki na końcu i jak nazywa się taki przeskok?',
       hint: 'Gaz przechodzi od razu w ciało stałe. Zobacz symulację „Sześć przemian”.',
       sol: 'Przejście gazu bezpośrednio w ciało stałe to <b>resublimacja</b>. Odwrotna przemiana, z ciała stałego w gaz, to sublimacja. Szef mówi, że szron to wina Mietka.',
       fig: () => `<path d="M20 128L50 28H160L188 128Z" fill="#BFE4F7" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` + [[64, 50, 9], [110, 44, 7], [140, 64, 10], [84, 84, 8], [52, 108, 9], [124, 104, 11], [166, 112, 7]].map(([x, y, s]) => frost(x, y, s)).join('') +
@@ -341,6 +353,7 @@ F7.unit('cieplo', {
       opts: ['Woda paruje i zabiera ciepło', 'Woda skrapla się na Mietku', 'Woda oddaje Mietkowi ciepło', 'Czujnik zamókł i się zepsuł'],
       why: [null, 'Skraplanie zachodzi, gdy para trafia na coś zimnego. Tu woda z Mietka znika.', 'Gdyby oddawała ciepło, Mietek by się grzał. A on stygnie.', 'Czujnik jest wodoodporny. Mietek też, z grubsza.'],
       q: 'Po teście w basenie Mietek wychodzi z wody. Czujnik na jego plecach pokazuje, że Mietek stygnie, choć w hali jest 25 °C. Dlaczego mokry Mietek się wychładza?',
+      nudge: 'Co z czasem dzieje się z wodą na plecach Mietka i czego ta zmiana potrzebuje?',
       hint: 'Która przemiana zachodzi z wodą na mokrej powierzchni? Pobiera ciepło czy je oddaje?',
       sol: 'Woda na Mietku <b>paruje</b>. Parowanie wymaga ciepła, a pobiera je od najbliższego ciała, czyli od Mietka. Dlatego po basenie warto się szybko wytrzeć. Ręcznik Mietka jest w serwisie.',
       fig: () => `<rect x="130" y="118" width="110" height="32" fill="${WAT}"/><path d="M144 92V136M160 92V136M144 102h16M144 114h16" fill="none" stroke="#8A949E" stroke-width="3.5" stroke-linecap="round"/>` + ground(118, 0, 130) +
@@ -393,6 +406,7 @@ F7.unit('cieplo', {
       opts: ['Metalowa, bo jest cięższa', 'Drewniana, bo jest grubsza', 'Metalowa, bo metal dobrze przewodzi', 'Obie tak samo'],
       why: ['Ciężar nie ma tu znaczenia. Liczy się materiał.', 'Grubość nie pomoże. Drewno to izolator, ciepło idzie przez nie bardzo wolno.', null, 'Metal i drewno przewodzą ciepło zupełnie inaczej. Zobacz pinezki w symulacji.'],
       q: 'W kubku Szefa z gorącą herbatą stoją dwie łyżeczki: metalowa i drewniana. Która szybciej zrobi się gorąca przy uchwycie?',
+      nudge: 'Od czego zależy, jak szybko ciepło wędruje wzdłuż łyżeczki?',
       hint: 'Zobacz symulację z pinezkami. Z których prętów pinezki spadały najszybciej?',
       sol: '<b>Metalowa</b>. Metale dobrze przewodzą ciepło, a drewno jest izolatorem. Dlatego garnki mają drewniane albo plastikowe uchwyty.',
       fig: () => `<path d="M108 74L84 14" stroke="#8A949E" stroke-width="6" stroke-linecap="round"/><path d="M132 74L152 10" stroke="${WOOD}" stroke-width="9" stroke-linecap="round"/>` + mug(92, 62, RED) + steam(106, 54, 2, 24, .8) +
@@ -402,6 +416,7 @@ F7.unit('cieplo', {
       opts: ['Puch sam wytwarza ciepło', 'Więzi powietrze, a ono słabo przewodzi', 'Nie wpuszcza zimna do środka', 'Puch szybko przewodzi ciepło'],
       why: ['Puch nie ma w sobie źródła ciepła. Grzeje Zośka, puch tylko trzyma to ciepło.', null, 'Zimno nigdzie nie płynie. Płynie ciepło, z Zośki na zewnątrz, a puch ten wypływ spowalnia.', 'Odwrotnie. Gdyby przewodził dobrze, ciepło uciekałoby z Zośki błyskawicznie.'],
       q: 'Test w chłodni: −20 °C. Zośka wkłada kurtkę puchową. Mietek nie, bo nie ma rozmiaru. Dlaczego puch tak dobrze chroni przed zimnem?',
+      nudge: 'Co dobra kurtka robi z ciepłem, które już jest w ciele Zośki?',
       hint: 'Między włóknami puchu jest mnóstwo małych przestrzeni. Co w nich siedzi?',
       sol: 'Między włóknami puchu jest uwięzione <b>powietrze</b>, a ono bardzo słabo przewodzi ciepło. Kurtka jest więc <b>izolatorem</b>: ciepło z ciała Zośki ucieka bardzo powoli. Mietek stygnie w samej koszulce. Szef obiecał kurtkę w przyszłym kwartale.',
       fig: () => ground(140, 0, 240) + `<rect x="150" y="10" width="84" height="40" rx="6" fill="${INK}"/>` + tx(160, 27, 'CHŁODNIA', 'lab') + tx(160, 44, '−20 °C', 'lab') +
@@ -439,6 +454,7 @@ F7.unit('cieplo', {
       opts: ['Nisko, przy podłodze', 'Pod sufitem', 'Na środku ściany', 'Wszędzie zagrzeje tak samo'],
       why: [null, 'Ciepłe powietrze zostałoby pod sufitem. Na dole byłoby zimno.', 'Lepiej niż pod sufitem, ale chłodne powietrze przy podłodze zostanie zimne.', 'Nie tak samo. Ciepłe powietrze idzie w górę, więc grzejnik na górze grzeje głównie sufit.'],
       q: 'Szef kazał ogrzać halę testową i dał Mietkowi jeden grzejnik. Gdzie Mietek powinien go zamontować, żeby ogrzał całe pomieszczenie?',
+      nudge: 'Jak ciepło od jednego grzejnika dociera do najdalszych kątów hali?',
       hint: 'Ciepłe powietrze jest rzadsze od zimnego. W którą stronę się porusza?',
       sol: '<b>Nisko, przy podłodze</b>. Ciepłe powietrze unosi się do góry, a chłodne opada i wraca do grzejnika. Powstaje krążenie powietrza, czyli <b>konwekcja</b>, które ogrzewa całą halę. Mietek chciał pod sufit, bo miał już drabinę.',
       fig: () => `<rect x="10" y="8" width="220" height="132" fill="none" stroke="${INK}" stroke-width="3"/>` + [[150, 16], [150, 62], [150, 108]].map(([x, y]) => `<rect x="${x}" y="${y}" width="56" height="24" rx="3" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/>` + tx(x + 28, y + 19, '?', 'b', 'middle')).join('') +
@@ -449,6 +465,7 @@ F7.unit('cieplo', {
       opts: ['Od morza w stronę lądu', 'Od lądu w stronę morza', 'Pionowo w dół', 'W dzień nie ma wiatru'],
       why: [null, 'Tak wieje w nocy, kiedy to ląd jest chłodniejszy od morza.', 'Nad morzem powietrze opada, ale przy ziemi płynie w bok.', 'Jest, i to prawie codziennie. Ma nawet nazwę: bryza.'],
       q: 'Ten sam wyjazd nad morze. Słoneczny dzień, ląd nagrzewa się szybciej niż woda. Nad plażą ciepłe powietrze się unosi. Skąd przy ziemi wieje wtedy wiatr?',
+      nudge: 'Jak wyglądałoby krążenie powietrza przy grzejniku, gdyby grzejnikiem była plaża?',
       hint: 'Na miejsce unoszącego się ciepłego powietrza musi napłynąć inne. Skąd przyjdzie chłodne?',
       sol: 'Ciepłe powietrze nad lądem unosi się, a na jego miejsce napływa chłodniejsze <b>znad morza</b>. To bryza morska, czyli konwekcja w skali plaży. W nocy kierunek się odwraca. Parawan Mietka pracuje w obie strony.',
       fig: () => `<rect x="0" y="100" width="120" height="50" fill="${SAND}"/><rect x="120" y="100" width="120" height="50" fill="${WAT}"/><path d="M134 114q8 -6 16 0t16 0M196 112q8 -6 16 0t16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + ground(100, 0, 120) +
@@ -481,6 +498,7 @@ F7.unit('cieplo', {
       opts: ['Przez przewodnictwo', 'Przez konwekcję', 'Przez promieniowanie', 'Nie dociera, Słońce tylko świeci'],
       why: ['Przewodnictwo potrzebuje stykających się cząsteczek. W próżni ich nie ma.', 'Konwekcja to ruch cieczy albo gazu. W próżni nie ma czego poruszać.', null, 'Dociera, i to sporo. Mietek na dachu nagrzewa się po kilku minutach.'],
       q: 'Mietek leży na dachu labu, bo Szef sprawdza, czy jego farba blaknie na słońcu. Między Słońcem a Ziemią jest prawie pusta przestrzeń. Jak ciepło ze Słońca dociera do Mietka?',
+      nudge: 'Co jest między Słońcem a Ziemią, a raczej czego tam brakuje?',
       hint: 'Przewodnictwo i konwekcja potrzebują cząsteczek. Który sposób ich nie potrzebuje?',
       sol: 'Przez <b>promieniowanie</b>. Tylko ono nie potrzebuje żadnej substancji i przenosi energię nawet przez próżnię. Farba Mietka blaknie. Szef zamówił drugą warstwę.',
       fig: () => `<rect x="0" y="0" width="240" height="150" fill="#1E2A44"/>` + [[80, 20], [130, 34], [104, 120], [160, 130], [152, 54], [92, 104], [226, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join('') +
@@ -491,6 +509,7 @@ F7.unit('cieplo', {
       opts: ['Tylko promieniowanie', 'Tylko konwekcję', 'Promieniowanie i konwekcję', 'Przewodnictwo i konwekcję'],
       why: ['Odwrotnie: promieniowanie jako jedyne przechodzi przez próżnię.', 'Konwekcję tak, ale przewodnictwo też potrzebuje cząsteczek.', 'Promieniowanie przechodzi przez próżnię. Dlatego ścianki są jeszcze posrebrzane.', null],
       q: 'Szef bierze herbatę w termosie na test w terenie. Termos ma podwójne ścianki, a między nimi jest próżnia. Które sposoby przekazywania ciepła ta próżnia blokuje?',
+      nudge: 'Co właściwie znajduje się w próżni między ściankami termosu?',
       hint: 'Które dwa sposoby potrzebują cząsteczek, żeby działać?',
       sol: 'W próżni nie ma cząsteczek, więc nie ma <b>przewodnictwa</b> ani <b>konwekcji</b>. Promieniowanie przez próżnię przechodzi, dlatego ścianki termosu są posrebrzane: lustro odbija je z powrotem do środka. Herbata Szefa trzyma 70 °C do wieczora.',
       fig: () => `<rect x="80" y="22" width="76" height="120" rx="14" fill="${MET}" stroke="${INK}" stroke-width="2.5"/><rect x="90" y="36" width="56" height="98" rx="9" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="4 4"/><rect x="98" y="44" width="40" height="82" rx="6" fill="#C96A3A" stroke="${INK}" stroke-width="2"/><rect x="92" y="10" width="52" height="16" rx="4" fill="#555" stroke="${INK}" stroke-width="2"/>` +

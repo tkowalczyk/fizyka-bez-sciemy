@@ -64,6 +64,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'R1', topic: 'A', kind: 'num', ans: 3, unit: 'm/s', title: 'Sprint przez korytarz',
       q: 'Szef kazał Mietkowi przebiec cały korytarz laboratorium: 120 m w 40 s, cały czas tym samym tempem. Z jaką prędkością biegł?',
+      nudge: 'Jak z drogi i czasu wyciągnąć, ile metrów Mietek robi w każdej sekundzie?',
       hint: 'Prędkość to droga podzielona przez czas: v = s / t.',
       sol: 'v = s / t = 120 m : 40 s = <b>3 m/s</b>. Trzy metry na każdą sekundę. Tempo spacerowe z ambicjami.',
       miss: [[4800, 'Tu wyszło mnożenie. Drogę trzeba podzielić przez czas.'], [.33, 'Odwrotnie: droga przez czas, a nie czas przez drogę.']],
@@ -71,6 +72,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'R2', topic: 'A', kind: 'num', ans: 20, unit: 'm/s', title: 'Licznik w autobusie',
       q: 'Wycieczka klasowa. Mietek siedzi z przodu, przypięty pasami, bo zawód zobowiązuje. Licznik pokazuje 72 km/h. Ile to metrów na sekundę?',
+      nudge: 'Ile metrów ma kilometr i ile sekund trwa godzina?',
       hint: '1 m/s = 3,6 km/h. Z km/h na m/s: dziel przez 3,6.',
       sol: '72 km/h = 72 000 m : 3600 s = <b>20 m/s</b>. Szybciej: 72 : 3,6 = 20.',
       miss: [[259.2, 'Tu jest mnożenie przez 3,6. Z km/h na m/s się dzieli.'], [72000, 'Tyle metrów autobus robi w godzinę. Podziel jeszcze przez 3600 s.']],
@@ -107,6 +109,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'R3', topic: 'A', kind: 'num', ans: 600, unit: 'm', title: 'Hulajnoga',
       q: 'Zośka jedzie hulajnogą ze stałą prędkością 5 m/s przez 2 minuty. Jaką drogę pokona?',
+      nudge: 'Czy czas w minutach pasuje do prędkości podanej w metrach na sekundę?',
       hint: 'Najpierw zamień minuty na sekundy, potem s = v · t.',
       sol: 't = 2 min = 120 s. s = v · t = 5 m/s · 120 s = <b>600 m</b>.',
       miss: [[10, 'Minuty trzeba zamienić na sekundy: 2 min = 120 s.'], [24, 'Prędkość razy czas, nie prędkość przez czas.'], [2.5, 'Prędkość razy czas, nie dzielenie.']],
@@ -116,12 +119,14 @@ F7.unit('ruch', {
       opts: ['Mietek (A)', 'Zośka (B)', 'Oboje tak samo', 'Z wykresu s(t) się nie da'],
       why: [null, 'Spójrz na ten sam czas t. Kto zrobił wtedy dłuższą drogę?', 'Linie mają różne nachylenie, więc prędkości są różne.', 'Da się. Nachylenie linii na s(t) to właśnie prędkość.'],
       q: 'Wykres s(t) pokazuje bieg Mietka (A) i Zośki (B). Kto jest szybszy?',
+      nudge: 'Po czym poznać szybszego biegacza, kiedy masz przed sobą jego drogę i czas?',
       hint: 'Wybierz jeden czas na osi t. Kto w tym czasie przebiegł dłuższą drogę?',
       sol: 'Linia A jest <b>bardziej stroma</b>: w tym samym czasie Mietek robi dłuższą drogę, więc jest szybszy. Raz w życiu.',
       fig: () => `<path d="M36 12V122H226" fill="none" stroke="${INK}" stroke-width="2.5"/>` + tx(42, 22, 's', 'b') + tx(222, 116, 't', 'b', 'end') + `<path d="M36 122L140 22" stroke="${MC}" stroke-width="5" stroke-linecap="round"/><path d="M36 122L216 66" stroke="${ZC}" stroke-width="5" stroke-linecap="round"/>` + tx(148, 28, 'A', 'big') + tx(208, 56, 'B', 'big') },
 
     { type: 'task', id: 'R5', topic: 'A', kind: 'num', ans: 2, unit: 'm/s', title: 'Sklep pod blokiem',
       q: 'Zośka idzie do sklepu pod blokiem: 300 m w 100 s. Wraca z sześciopakiem wody: 300 m w 200 s. Jaka jest jej średnia prędkość na całej trasie?',
+      nudge: 'Czy Zośka szła do sklepu i z powrotem tyle samo czasu?',
       hint: 'Średnia prędkość to cała droga przez cały czas. Średniej z dwóch prędkości nie liczymy.',
       sol: 'Droga: 300 m + 300 m = 600 m. Czas: 100 s + 200 s = 300 s. v<sub>śr</sub> = 600 m : 300 s = <b>2 m/s</b>.',
       miss: [[2.25, 'To średnia z 3 m/s i 1,5 m/s. Klasyczna pułapka. Podziel całą drogę przez cały czas.'], [3, 'To tylko prędkość w drodze do sklepu.'], [1.5, 'To tylko prędkość w drodze powrotnej.']],
@@ -132,6 +137,7 @@ F7.unit('ruch', {
       opts: ['Względem drzew za oknem', 'Względem swojego fotela', 'Względem peronu', 'Względem Zośki, która macha z peronu'],
       why: ['Drzewa za oknem uciekają do tyłu. Odległość od nich ciągle się zmienia.', null, 'Peron zostaje z tyłu. Względem peronu Mietek jedzie, i to szybko.', 'Zośka stoi na peronie, więc dla niej Mietek odjeżdża. Machanie nic tu nie zmienia.'],
       q: 'Mietek siedzi w jadącym pociągu i robi selfie przez okno. Względem czego jest w spoczynku?',
+      nudge: 'Co w tej scenie jedzie razem z Mietkiem, a co zostaje za oknem?',
       hint: 'Ruch jest względny. Od czego odległość Mietka się nie zmienia, kiedy pociąg jedzie?',
       sol: 'Mietek nie zmienia położenia <b>względem fotela</b> i całego pociągu. Względem drzew, peronu i Zośki pędzi razem z pociągiem. Dlatego zawsze mówimy, względem czego opisujemy ruch.',
       fig: () => ground(132, 0, 240) + `<rect x="8" y="38" width="170" height="78" rx="12" fill="${YEL}" stroke="${INK}" stroke-width="2.5"/>` + [20, 72, 124].map(x => `<rect x="${x}" y="50" width="42" height="32" rx="4" fill="#CFEFFF" stroke="${INK}" stroke-width="2"/>`).join('') +
@@ -140,6 +146,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'R7', topic: 'A', kind: 'num', ans: 4.2, unit: 's', title: 'Pięć pomiarów',
       q: 'Mietek pięć razy mierzy stoperem w telefonie, w jakim czasie Zośka przebiega 30 m: 4,1 s; 4,3 s; 4,2 s; 4,0 s; 4,4 s. Jaki jest średni wynik?',
+      nudge: 'Jak z kilku różnych pomiarów zrobić jeden wynik, który mówi za wszystkie?',
       hint: 'Dodaj wszystkie wyniki i podziel przez liczbę pomiarów.',
       sol: '(4,1 + 4,3 + 4,2 + 4,0 + 4,4) s : 5 = 21,0 s : 5 = <b>4,2 s</b>. Pomiary się powtarza, bo każdy ma niepewność. Choćby przez to, jak szybko palec trafi w ekran.',
       miss: [[21, 'To suma. Podziel ją jeszcze przez 5.']],
@@ -190,6 +197,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'Z1', topic: 'B', kind: 'num', ans: 4, unit: 'm/s²', title: 'Start z linii',
       q: 'Wózek testowy z Mietkiem rusza na sygnał i po 5 s ma prędkość 20 m/s. Jakie ma przyspieszenie?',
+      nudge: 'Od jakiej prędkości wózek rusza i jak szybko ją nabiera?',
       hint: 'a = Δv / Δt: o ile wzrosła prędkość, podzielone przez czas.',
       sol: 'a = Δv / Δt = (20 m/s − 0) : 5 s = <b>4 m/s²</b>. Co sekundę prędkość rośnie o 4 m/s.',
       miss: [[100, 'Prędkość trzeba podzielić przez czas.'], [.25, 'Odwrotnie: zmiana prędkości przez czas.']],
@@ -198,6 +206,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'Z2', topic: 'B', kind: 'num', ans: 8, unit: 'm/s', title: 'Sanki bez hamulca',
       q: 'Mietek zjeżdża na sankach z górki. Nikt go nie pytał o zdanie. Rusza z miejsca z przyspieszeniem 2 m/s². Jaką prędkość ma po 4 s?',
+      nudge: 'Co przyspieszenie mówi o tym, jak prędkość sanek rośnie z każdą sekundą?',
       hint: 'Co sekundę prędkość rośnie o 2 m/s. v = a · t.',
       sol: 'v = a · t = 2 m/s² · 4 s = <b>8 m/s</b>. Prawie 29 km/h. Na sankach. Bez hamulców.',
       miss: [[16, 'To wyszła droga, a pytanie jest o prędkość: v = a · t.'], [2, 'To przyspieszenie. Pomnóż je przez czas.'], [.5, 'Pomnóż, nie dziel: v = a · t.']],
@@ -206,6 +215,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'Z3', topic: 'B', kind: 'num', ans: 20, unit: 'm', title: 'Droga z wykresu',
       q: 'Wykres pokazuje, jak rozpędzał się rower Zośki. Jaką drogę przejechała w tych 4 sekundach?',
+      nudge: 'Jak z wykresu prędkości wyczytać drogę, skoro prędkość cały czas rośnie?',
       hint: 'Droga to pole pod wykresem v(t). Tu jest to trójkąt: podstawa razy wysokość przez 2.',
       sol: 'Pole trójkąta = 4 s · 10 m/s : 2 = <b>20 m</b>. Wzór s = a · t² / 2 da to samo, bo a = 2,5 m/s².',
       miss: [[40, 'To pole całego prostokąta. Pod wykresem jest tylko trójkąt, czyli połowa.'], [10, 'To prędkość odczytana z wykresu. Pytanie jest o drogę, czyli pole.']],
@@ -219,6 +229,7 @@ F7.unit('ruch', {
       opts: ['Wiersz A', 'Wiersz B', 'Wiersz C', 'Żaden'],
       why: ['W A odstępy są równe, czyli ruch jednostajny.', null, 'W C odstępy maleją. To hamowanie.', 'Jeden wiersz pasuje. Szukaj rosnących odstępów.'],
       q: 'Kropki to położenia piłki co 1 sekundę. Piłka toczy się w prawo. Który wiersz to ruch jednostajnie przyspieszony?',
+      nudge: 'Co odstępy między kropkami mówią o tym, jak szybko toczy się piłka?',
       hint: 'W ruchu przyspieszonym w każdej kolejnej sekundzie ciało robi coraz dłuższą drogę.',
       sol: 'W wierszu B odstępy <b>rosną jak 1 : 3 : 5 : 7</b>, typowo dla ruchu przyspieszonego od zera. A to ruch jednostajny, C to hamowanie.',
       fig: () => [['A', [30, 78, 126, 174, 222]], ['B', [30, 42, 78, 138, 222]], ['C', [30, 114, 174, 210, 222]]].map(([n, xs], r) => {
@@ -228,6 +239,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'Z5', topic: 'B', kind: 'num', ans: 2, unit: 'm/s', title: 'Hamowanie',
       q: 'Rowerzysta jedzie 6 m/s, widzi Mietka leżącego na ścieżce (znowu) i hamuje jednostajnie. Staje po 3 s. O ile m/s maleje jego prędkość w każdej sekundzie?',
+      nudge: 'O ile spadła prędkość roweru od początku hamowania do zatrzymania?',
       hint: 'Prędkość spadła o 6 m/s w ciągu 3 s. Podziel.',
       sol: '6 m/s : 3 s = <b>2 m/s co sekundę</b>. To ruch jednostajnie opóźniony z opóźnieniem 2 m/s². Sprawdź w symulacji: v₀ = 6, a = −2.',
       miss: [[18, 'Wyszło mnożenie. Zmianę prędkości trzeba podzielić przez czas.'], [-2, 'Pytanie jest o to, o ile maleje, więc podaj liczbę dodatnią.'], [.5, 'Odwrotnie: zmiana prędkości przez czas.']],
@@ -237,6 +249,7 @@ F7.unit('ruch', {
       opts: ['1 : 2 : 3 : 4', '1 : 3 : 5 : 7', '1 : 4 : 9 : 16', '1 : 1 : 1 : 1'],
       why: ['Tak rośnie prędkość, a nie droga w kolejnych sekundach.', null, 'Prawie! Tak rosną drogi liczone od startu, a nie w kolejnych sekundach.', 'Tak byłoby w ruchu jednostajnym.'],
       q: 'Wózek rusza z miejsca ruchem jednostajnie przyspieszonym. Jak mają się drogi przebyte w 1., 2., 3. i 4. sekundzie?',
+      nudge: 'Czym różni się droga w samej drugiej sekundzie od drogi od startu do końca drugiej sekundy?',
       hint: 'Odpal symulację „Wózek testowy” z v₀ = 0 i spójrz na drogi co sekundę.',
       sol: 'Drogi w kolejnych sekundach rosną jak <b>liczby nieparzyste: 1 : 3 : 5 : 7</b>. Drogi liczone od startu (po 1, 2, 3, 4 s) rosną jak 1 : 4 : 9 : 16. To ta pułapka obok.',
       fig: () => ground(124, 0, 240) + cart(26, 124, .5, MIETEK) + ['1.', '2.', '3.', '4.'].map((n, i) => {
@@ -281,6 +294,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'S1', topic: 'C', kind: 'num', ans: 50, unit: 'N', title: 'Przeprowadzka',
       q: 'Mietek pcha szafę siłą 30 N. Zośka pomaga i pcha w tę samą stronę siłą 20 N, tyle że pcha Mietka. Ile wynosi siła wypadkowa działająca na szafę?',
+      nudge: 'Jak się składają siły, które pchają szafę w tę samą stronę, nawet przez Mietka?',
       hint: 'Siły o tym samym kierunku i zwrocie dodajemy.',
       sol: 'Ten sam zwrot, więc dodajemy: F<sub>w</sub> = 30 N + 20 N = <b>50 N</b>. To, że Zośka pcha przez Mietka, niczego nie zmienia. Mietek tylko trochę na tym traci.',
       miss: [[10, 'Te siły działają w tę samą stronę, więc się dodają.']],
@@ -290,6 +304,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'S2', topic: 'C', kind: 'num', ans: 50, unit: 'N', title: 'Lina z Szefem',
       q: 'Mietek (40 N) i Zośka (60 N) ciągną linę w lewo. Szef ciągnie w prawo z siłą 150 N. Ile wynosi siła wypadkowa?',
+      nudge: 'Która strona liny ciągnie mocniej, kiedy policzysz każdą osobno?',
       hint: 'Dodaj siły skierowane w lewo. Potem odejmij mniejszą sumę od większej, bo zwroty są przeciwne.',
       sol: 'W lewo: 40 N + 60 N = 100 N. W prawo: 150 N. F<sub>w</sub> = 150 N − 100 N = <b>50 N</b> w prawo. Szef wygrywa. Szef zawsze wygrywa.',
       miss: [[250, 'Zwroty są przeciwne, więc siły się odejmuje.'], [100, 'To tylko drużyna Mietka. Porównaj ją z Szefem.'], [150, 'To tylko Szef. Odejmij siły drużyny Mietka.']],
@@ -300,6 +315,7 @@ F7.unit('ruch', {
       opts: ['Tyle co ciężar, w dół', 'Zero', 'Jakaś siła w górę', 'Zależy od etui'],
       why: ['Gdyby tak było, telefon spadałby przez ławkę.', null, 'Gdyby tak było, telefon by odleciał. Nie odlatuje.', 'Etui zmienia ciężar, ale nie to, że siły się równoważą.'],
       q: 'Telefon leży na ławce i ani drgnie, bo jest lekcja. Działają na niego ciężar Q i siła nacisku ławki R. Ile wynosi ich wypadkowa?',
+      nudge: 'Co by się stało z telefonem, gdyby któraś z tych sił była większa?',
       hint: 'Telefon się nie rusza. Co mówi o tym I zasada dynamiki?',
       sol: 'Q i R mają równe wartości i przeciwne zwroty, więc <b>się równoważą: wypadkowa = 0</b>. Dlatego telefon leży. Etui nic tu nie zmienia, nawet to z brokatem.',
       fig: () => `<rect x="30" y="84" width="180" height="10" fill="#B98450" stroke="${INK}" stroke-width="2"/><rect x="44" y="94" width="10" height="46" fill="#B98450" stroke="${INK}" stroke-width="2"/><rect x="186" y="94" width="10" height="46" fill="#B98450" stroke="${INK}" stroke-width="2"/><rect x="94" y="72" width="56" height="12" rx="3" fill="${INK}"/>` +
@@ -307,6 +323,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'S4', topic: 'C', kind: 'num', ans: 750, unit: 'N', title: 'Mietek na wadze',
       q: 'Mietek staje na wadze: 75 kg, razem z czujnikami. Jaki jest jego ciężar, czyli z jaką siłą przyciąga go Ziemia?',
+      nudge: 'Czym różni się to, co pokazuje waga, od siły, z jaką Ziemia ciągnie Mietka?',
       hint: 'Ciężar: Q = m · g, a g = 10 N/kg.',
       sol: 'Q = m · g = 75 kg · 10 N/kg = <b>750 N</b>. Waga pokazuje masę w kilogramach, a ciężar to siła w niutonach.',
       miss: [[75, '75 kg to masa. Ciężar to siła: pomnóż przez g.'], [7.5, 'Masę trzeba pomnożyć przez g, a nie dzielić.']],
@@ -316,12 +333,14 @@ F7.unit('ruch', {
       opts: ['Tylko wartość', 'Wartość i jednostkę', 'Wartość, kierunek, zwrot i punkt przyłożenia', 'Tylko kierunek i zwrot'],
       why: ['Sama liczba nie powie, w którą stronę pchasz.', 'Jednostka to wciąż tylko liczba z dopiskiem. A strona?', null, 'A jak mocno? Wartość też się liczy.'],
       q: 'Zośka mówi: „Siła to nie tylko liczba”. Co trzeba podać, żeby opisać siłę w całości?',
+      nudge: 'Gdyby trzeba było narysować tę siłę, co musiałby pokazać rysunek?',
       hint: 'Strzałka siły ma długość, leży na jakiejś prostej, wskazuje jedną stronę i gdzieś się zaczyna.',
       sol: 'Siła to wektor. Opisują ją: <b>wartość</b> (długość strzałki), <b>kierunek</b> (prosta, na której leży), <b>zwrot</b> (grot) i <b>punkt przyłożenia</b> (początek strzałki).',
       fig: () => ground(122, 0, 240) + crate(36, 66, 70, 56) + `<circle cx="106" cy="94" r="5.5" fill="${RED}" stroke="${INK}" stroke-width="1.5"/>` + arrow(106, 94, 212, 94, INK, 4) + tx(159, 82, 'F = 20 N', 'b', 'middle') },
 
     { type: 'task', id: 'S6', topic: 'C', kind: 'num', ans: 400, unit: 'N', title: 'Auto Szefa',
       q: 'Auto Szefa znowu nie odpaliło. Mietek i Zośka pchają je siłami 300 N i 250 N do przodu. Opory ruchu działają do tyłu: 150 N. Ile wynosi siła wypadkowa?',
+      nudge: 'Które siły pomagają ruszyć auto, a która mu przeszkadza?',
       hint: 'Dodaj siły skierowane do przodu, potem odejmij tę skierowaną do tyłu.',
       sol: 'Do przodu: 300 N + 250 N = 550 N. Do tyłu: 150 N. F<sub>w</sub> = 550 N − 150 N = <b>400 N</b> do przodu.',
       miss: [[700, 'Opory działają do tyłu, więc trzeba je odjąć.'], [550, 'A opory ruchu? Też się liczą.'], [100, 'Siły do przodu się dodają, nie odejmują.']],
@@ -365,6 +384,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'D1', topic: 'D', kind: 'num', ans: 5, unit: 'm/s²', title: 'Pusty wózek',
       q: 'Zośka popycha pusty wózek sklepowy o masie 4 kg. Wypadkowa siła wynosi 20 N. Jakie przyspieszenie dostaje wózek?',
+      nudge: 'Które prawo mówi, jak siła i masa decydują o przyspieszeniu?',
       hint: 'II zasada dynamiki: a = F / m.',
       sol: 'a = F / m = 20 N : 4 kg = <b>5 m/s²</b>.',
       miss: [[80, 'Siłę trzeba podzielić przez masę.'], [.2, 'Odwrotnie: siła przez masę.']],
@@ -372,6 +392,7 @@ F7.unit('ruch', {
 
     { type: 'task', id: 'D2', topic: 'D', kind: 'num', ans: 30, unit: 'N', title: 'Mietek w wózku',
       q: 'Zośka pcha wózek sklepowy, w którym siedzi Mietek. Razem mają 100 kg. Jaka siła wypadkowa nada im przyspieszenie 0,3 m/s²?',
+      nudge: 'Jak z drugiej zasady dynamiki dostać siłę, kiedy masz już masę i przyspieszenie?',
       hint: 'Przekształć II zasadę: F = m · a.',
       sol: 'F = m · a = 100 kg · 0,3 m/s² = <b>30 N</b>.',
       miss: [[333.33, 'Masę trzeba pomnożyć przez przyspieszenie, a nie dzielić.'], [.003, 'Mnożymy: F = m · a.']],
@@ -381,6 +402,7 @@ F7.unit('ruch', {
       opts: ['Autobus pcha ich do przodu', 'Bezwładność: ich ciała chcą jechać dalej z tą samą prędkością', 'Działa na nich siła ciężkości', 'Hamulce ciągną ich do przodu'],
       why: ['Autobus zwalnia. Nic nie pcha pasażerów do przodu.', null, 'Ciężar działa w dół, a nie do przodu.', 'Hamulce działają na koła, nie na pasażerów.'],
       q: 'Autobus ostro hamuje i wszyscy lecą do przodu. Mietek leci najdalej, bo nie trzymał się poręczy. Robi to zawodowo. Dlaczego pasażerowie lecą do przodu?',
+      nudge: 'Co dzieje się z prędkością autobusu, a co z prędkością pasażerów w chwili hamowania?',
       hint: 'Pomyśl o I zasadzie dynamiki. Co robi ciało, którego nic nie zatrzymuje?',
       sol: 'To <b>bezwładność</b>. Autobus zwalnia, a ciała pasażerów dalej „chcą” jechać z tą samą prędkością, aż zatrzyma je pas, poręcz albo siedzenie z przodu. Żadna siła nie pcha ich do przodu.',
       fig: () => ground(134, 0, 240) + `<rect x="14" y="36" width="204" height="80" rx="14" fill="${YEL}" stroke="${INK}" stroke-width="2.5"/>` + [26, 74, 122].map(x => `<rect x="${x}" y="48" width="40" height="32" rx="4" fill="#CFEFFF" stroke="${INK}" stroke-width="2"/>`).join('') +
@@ -409,12 +431,14 @@ F7.unit('ruch', {
       opts: ['Mietek działa większą siłą, bo jest cięższy', 'Zośka działa większą siłą', 'Siły mają równe wartości i przeciwne zwroty', 'Siły się równoważą, więc nikt nie odjedzie'],
       why: ['III zasada nie patrzy na masę. Siły są równe.', 'III zasada mówi: równe wartości.', null, 'Te siły działają na różne ciała, więc się nie równoważą. Oboje odjadą.'],
       q: 'Mietek (75 kg) i Zośka (50 kg) stoją na deskorolkach i odpychają się od siebie. Co wiadomo o siłach, którymi działają na siebie nawzajem?',
+      nudge: 'Kto na kogo działa, kiedy dwie osoby odpychają się od siebie?',
       hint: 'III zasada dynamiki: akcja i reakcja. Czy zależy od masy?',
       sol: 'Siły wzajemnego oddziaływania mają <b>równe wartości i przeciwne zwroty</b>. Nie równoważą się, bo działają na różne ciała. Zośka odjedzie szybciej, bo ma mniejszą masę.',
       fig: () => ground(134, 0, 240) + board(90, 134, 56) + put(dummy({ pose: 'push' }), 92, 126, .6) + board(152, 134, 56) + put(dummy({ pose: 'push', who: ZOSKA }), 150, 126, .6, 1) + tx(80, 20, '75 kg', 'b', 'middle') + tx(162, 20, '50 kg', 'b', 'middle') },
 
     { type: 'task', id: 'D5', topic: 'D', kind: 'num', ans: 3, unit: 'm/s²', title: 'Skuter i sanki',
       q: 'Skuter śnieżny ciągnie sanki z Mietkiem (razem 100 kg) siłą 500 N. Tarcie działa w przeciwną stronę: 200 N. Jakie przyspieszenie mają sanki?',
+      nudge: 'Która siła naprawdę rozpędza sanki, skoro tarcie ciągnie w drugą stronę?',
       hint: 'Najpierw siła wypadkowa: F<sub>w</sub> = F − T. Potem a = F<sub>w</sub> / m.',
       sol: 'F<sub>w</sub> = 500 N − 200 N = 300 N. a = F<sub>w</sub> / m = 300 N : 100 kg = <b>3 m/s²</b>.',
       miss: [[5, 'Gdzie tarcie? Do II zasady bierzemy siłę wypadkową.'], [7, 'Tarcie działa przeciwnie do ciągu, więc je odejmujemy.']],
@@ -426,6 +450,7 @@ F7.unit('ruch', {
       opts: ['Spada coraz szybciej', 'Opada ze stałą prędkością', 'Zatrzymuje się w powietrzu', 'Zaczyna lecieć w górę'],
       why: ['Przyspieszałby, gdyby ciężar był większy od oporu. Tu się równoważą.', null, 'Równowaga sił nie zatrzymuje ruchu. Patrz: I zasada.', 'Do tego opór musiałby być większy od ciężaru.'],
       q: 'Mietek skacze ze spadochronem. Testowo, rzecz jasna. Opór powietrza zrównał się z jego ciężarem. Jak się teraz porusza?',
+      nudge: 'Skoro opór i ciężar są równe, co jeszcze może się dziać z prędkością Mietka?',
       hint: 'Siły się równoważą, więc wypadkowa = 0. Co mówi I zasada o ciele, które już się porusza?',
       sol: 'Wypadkowa jest zerowa, więc Mietek <b>opada ruchem jednostajnym</b>, z prędkością, którą już ma. Równowaga sił nie zatrzymuje ciała, tylko nie zmienia jego prędkości.',
       fig: () => `<path d="M60 50Q120 -6 180 50Q150 38 120 50Q90 38 60 50Z" fill="${RED}" stroke="${INK}" stroke-width="2.5"/><path d="M62 50L112 90M178 50L128 90M120 50V88" stroke="${INK}" stroke-width="1.5"/>` + put(dummy({ pose: 'fly' }), 120, 144, .5) +

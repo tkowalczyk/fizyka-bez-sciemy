@@ -88,6 +88,16 @@ const swTopics = new Set();
     });
   } else if (c.type === 'task') {
     checkText(w + ' title', c.title); checkText(w + ' q', c.q); checkText(w + ' hint', c.hint); checkText(w + ' sol', c.sol);
+    /* nudge = 1. krok Pomocy: jedno pytanie naprowadzające, bez liczb, inne niż hint */
+    if (typeof c.nudge !== 'string') E(w, 'nudge missing (step 1 of Pomoc: one guiding question)');
+    else {
+      checkText(w + ' nudge', c.nudge);
+      if (!c.nudge.endsWith('?')) E(w, 'nudge must end with "?"');
+      if (/\p{N}/u.test(c.nudge)) E(w, `nudge contains a digit "${c.nudge.match(/\p{N}/u)[0]}"`);
+      if (c.nudge.length > 140) E(w, `nudge is ${c.nudge.length} chars, max 140`);
+      if (c.nudge.trim() === String(c.hint).trim()) E(w, 'nudge equals hint');
+      if ((c.nudge.match(/\?/g) || []).length > 1) W(w, 'nudge has more than one question');
+    }
     if (typeof c.fig !== 'function') W(w, 'no figure'); else checkSvg(w + ' fig', call(w, c.fig));
     if (c.kind === 'num') {
       num++;

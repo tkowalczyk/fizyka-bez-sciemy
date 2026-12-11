@@ -124,6 +124,7 @@ F7.unit('materia', {
       opts: ['Ciało stałe', 'Ciecz', 'Gaz', 'Ciecz i gaz'],
       why: [null, 'Ciecz ma własną objętość, ale bierze kształt naczynia.', 'Gaz nie ma ani jednego, ani drugiego. Zajmuje całe naczynie.', 'Obie biorą kształt naczynia. Własny ma tylko ciało stałe.'],
       q: 'Zośka przekłada lód, wodę i parę wodną do pojemników o innych kształtach. Mietek notuje, co się zmieniło. Który stan skupienia ma i własny kształt, i własną objętość?',
+      nudge: 'Co dzieje się z kształtem i objętością każdej substancji, kiedy zmienia się pojemnik?',
       hint: 'Przełącz stany w symulacji „Mietek kontra tłok” i spójrz na tabelkę obok.',
       sol: '<b>Ciało stałe</b>. Jego cząsteczki siedzą na stałych miejscach i tylko drgają, więc kostka lodu zostaje kostką. Ciecz ma własną objętość, ale kształt naczynia. Gaz zajmuje całe naczynie.',
       fig: () => ground(118, 0, 240) + `<rect x="24" y="82" width="32" height="32" rx="3" fill="${ICE}" stroke="${INK}" stroke-width="2.5"/><path d="M29 88h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + jar(12, 54, 56, 64) +
@@ -135,6 +136,7 @@ F7.unit('materia', {
       opts: ['Cząsteczki powietrza są mniejsze', 'Powietrze nie ma masy', 'W gazie cząsteczki są daleko od siebie', 'Woda jest cięższa od powietrza'],
       why: ['Rozmiar cząsteczek nie gra tu roli. Liczą się przerwy między nimi.', 'Ma. Litr powietrza waży około 1,3 g.', null, 'Ciężar nie ma tu nic do rzeczy. Liczą się odstępy między cząsteczkami.'],
       q: 'Zośka zatyka palcem strzykawkę z powietrzem i wciska tłok bez trudu. Mietek próbuje tego samego ze strzykawką pełną wody. Od rana. Dlaczego powietrze da się ścisnąć, a wody prawie wcale?',
+      nudge: 'Dokąd przesuwają się cząsteczki powietrza, kiedy tłok idzie w dół?',
       hint: 'Porównaj odstępy między cząsteczkami gazu i cieczy w symulacji z tłokiem.',
       sol: 'W gazie <b>cząsteczki są daleko od siebie</b>, więc można je zbliżyć. W cieczy prawie się stykają i nie ma ich gdzie wcisnąć. Mietek może już odpuścić.',
       fig: () => {
@@ -178,6 +180,7 @@ F7.unit('materia', {
       opts: ['Przez parowanie i skraplanie', 'Cząsteczki same wędrują wśród powietrza', 'Cząsteczki zapachu są cięższe od powietrza', 'Szef psika za dużo'],
       why: ['Parowanie zachodzi, ale skraplanie zapachu nie przenosi. Robią to wędrujące cząsteczki.', null, 'Wtedy zapach zostałby na podłodze gabinetu. A czuć go wszędzie.', 'Możliwe. Ale ilość nie tłumaczy, jak zapach przeszedł przez cały lab.'],
       q: 'Szef psika się wodą kolońską w swoim gabinecie. Po kilku minutach czuć ją w całym labie, choć nikt nie włączył wentylatora. Jak zapach tu dotarł?',
+      nudge: 'Co robią cząsteczki wody kolońskiej, kiedy nie ma wiatru ani wentylatora?',
       hint: 'Cząsteczki ciągle się poruszają. Jak się nazywa samorzutne mieszanie się substancji?',
       sol: 'To <b>dyfuzja</b>. Cząsteczki wody kolońskiej ciągle się ruszają, zderzają z cząsteczkami powietrza i powoli rozchodzą po całym labie. Szefa nie widać, ale czuć.',
       fig: () => ground(128, 0, 240) + `<rect x="14" y="22" width="52" height="106" fill="#C98B4E" stroke="${INK}" stroke-width="2.5"/><rect x="20" y="34" width="40" height="18" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.5"/>` + tx(40, 48, 'SZEF', 's b', 'middle') + `<circle cx="57" cy="80" r="3.5" fill="${INK}"/>` +
@@ -187,6 +190,7 @@ F7.unit('materia', {
       opts: ['W gorącym: cząsteczki ruszają się szybciej', 'W zimnym, bo woda jest gęstsza', 'W obu tak samo', 'W zimnym, bo jest tam więcej miejsca'],
       why: [null, 'Gęstość wody prawie się nie zmienia. Liczy się tempo ruchu cząsteczek.', 'Temperatura zmienia tempo dyfuzji. Sprawdź w symulacji z atramentem.', 'Przerwy są podobne. Różni się prędkość cząsteczek.'],
       q: 'Zośka wrzuca torebkę herbaty do kubka zimnej wody i do kubka gorącej. Nikt nie miesza, bo Mietek zgubił łyżeczkę. W którym kubku szybciej zabarwi się cała woda?',
+      nudge: 'Co temperatura zmienia w ruchu cząsteczek wody?',
       hint: 'Porównaj w symulacji „Atrament w akwarium” czas dla zimnej i gorącej wody.',
       sol: 'W <b>gorącym</b>. W wyższej temperaturze cząsteczki ruszają się szybciej, więc dyfuzja idzie szybciej. Łyżeczki dalej nie ma.',
       fig: () => {
@@ -200,6 +204,7 @@ F7.unit('materia', {
       opts: ['Część cieczy wyparowała', 'Cząsteczki się zmniejszyły', 'Cząsteczki weszły w przerwy między innymi', 'Błąd pomiaru, wychodzi 100 cm³'],
       why: ['Tyle nie paruje w sekundę. A objętość spada od razu po zmieszaniu.', 'Cząsteczki nie zmieniają rozmiaru. Zmienia się to, jak są ułożone.', null, 'To nie błąd. Za każdym razem wychodzi mniej niż 100 cm³.'],
       q: 'Zośka wlewa do menzurki 50 cm³ wody i 50 cm³ spirytusu. Wychodzi około 96 cm³. Mietek szuka brakujących 4 cm³ pod stołem. Jak to wyjaśnić?',
+      nudge: 'Czy między cząsteczkami cieczy jest jakieś wolne miejsce?',
       hint: 'Pomyśl, co się stanie, gdy wsypie się groch do wiadra ziemniaków.',
       sol: 'Między cząsteczkami są <b>przerwy</b>. Cząsteczki jednej cieczy wchodzą w przerwy między cząsteczkami drugiej, więc razem zajmują mniej miejsca. Jak groch wsypany między ziemniaki. Pod stołem nic nie ma.',
       fig: () => jar(18, 28, 40, 80, 40, WAT) + tx(79, 82, '+', 'big', 'middle') + jar(100, 28, 40, 80, 40, '#E6DAFF') + tx(161, 82, '=', 'big', 'middle') + jar(182, 28, 40, 80, 76.8, '#B9DDF5') +
@@ -242,6 +247,7 @@ F7.unit('materia', {
       opts: ['Nartnik jest lżejszy od powietrza', 'Woda w stawie jest bardzo gęsta', 'Wypór wody wypycha go w górę', 'Napięcie powierzchniowe wody'],
       why: ['Wtedy by odleciał. Nartnik ma masę jak każdy owad.', 'Woda w stawie ma zwykłą gęstość, 1000 kg/m³. Mietek to potwierdza.', 'Nartnik się nie zanurza, więc wypór prawie nie działa. Trzyma go sama powierzchnia.', null],
       q: 'Nartnik spaceruje po stawie i nie tonie. Mietek próbował tego samego i jest w serwisie. Dzięki czemu nartnikowi się udaje?',
+      nudge: 'Co trzyma razem cząsteczki na samej powierzchni wody?',
       hint: 'Cząsteczki na powierzchni wody przyciągają tylko sąsiedzi z boku i od dołu.',
       sol: 'Dzięki <b>napięciu powierzchniowemu</b>. Cząsteczki wody na powierzchni mocno się przyciągają i tworzą coś jak sprężystą błonkę. Pod nóżkami nartnika ugina się, ale nie pęka. Pod Mietkiem pękła.',
       fig: () => put(dummy({ pose: 'cheer', fx: '!' }), 186, 124, .7) + `<rect x="0" y="92" width="240" height="58" fill="${WAT}"/><path d="M0 92H240" stroke="#3F8FC4" stroke-width="2.5"/>` +
@@ -253,6 +259,7 @@ F7.unit('materia', {
       opts: ['W najcieńszej', 'W najgrubszej', 'We wszystkich tak samo', 'W żadnej'],
       why: [null, 'Mietek przegrał. W grubej woda podniesie się najniżej.', 'Wysokość zależy od średnicy. Sprawdź w symulacji z rurkami.', 'Woda przylega do szkła i wspina się po ściankach. Podniesie się w każdej.'],
       q: 'Zośka wstawia do wody trzy szklane rurki: grubą, średnią i cienką jak igła. Mietek obstawia grubą, bo „więcej miejsca”. W której woda podniesie się najwyżej?',
+      nudge: 'Co sprawia, że woda w ogóle wspina się w rurce do góry?',
       hint: 'Zobacz symulację „Rurki i menisk”. Co się dzieje w najcieńszej rurce?',
       sol: 'W <b>najcieńszej</b>. Woda przylega do szkła i wspina się po ściankach, a w cienkiej rurce ma do podniesienia mało wody. To <b>włoskowatość</b>: tak woda wędruje w łodygach i w ręczniku papierowym.',
       fig: () => `<rect x="20" y="96" width="200" height="34" fill="${WAT}"/>` + [[62, 18], [120, 9], [178, 4]].map(([x, d]) => `<rect x="${x - d / 2}" y="26" width="${d}" height="70" fill="#FAFDFF"/><path d="M${x - d / 2 - 1.5} 26V122M${x + d / 2 + 1.5} 26V122" stroke="${INK}" stroke-width="2.5"/>`).join('') +
@@ -298,6 +305,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'G1', topic: 'B', kind: 'num', ans: 2700, unit: 'kg/m³', title: 'Klocek bez podpisu',
       q: 'Na stole w labie leży srebrny klocek bez podpisu. Waga pokazuje 540 g, a jego objętość to 200 cm³. Jaka jest gęstość klocka w kg/m³?',
+      nudge: 'Jak z masy i objętości dostać gęstość i w jakich jednostkach wyjdzie?',
       hint: 'ρ = m / V da wynik w g/cm³. Potem pomnóż przez 1000, bo 1 g/cm³ = 1000 kg/m³.',
       sol: 'ρ = m / V = 540 g : 200 cm³ = 2,7 g/cm³ = <b>2700 kg/m³</b>. Tyle ma aluminium. Klocek dostaje podpis.',
       miss: [[2.7, 'To wynik w g/cm³. Zamień na kg/m³: pomnóż przez 1000.'], [370, 'Odwrotnie: masa przez objętość, a nie objętość przez masę.'], [.37, 'Odwrotnie: masa przez objętość. Potem jeszcze zamiana na kg/m³.'], [108000, 'Masę trzeba podzielić przez objętość, a nie pomnożyć.']],
@@ -306,6 +314,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'G2', topic: 'B', kind: 'num', ans: 7.8, unit: 'g/cm³', title: 'Śruba z kolana',
       q: 'Zośka wrzuca śrubę z kolana Mietka (78 g) do menzurki z 60 cm³ wody. Poziom wody rośnie do 70 cm³. Jaka jest gęstość śruby w g/cm³?',
+      nudge: 'Skąd wziąć objętość śruby, skoro nikt jej nie mierzył linijką?',
       hint: 'Objętość śruby to różnica poziomów wody: 70 − 60. Potem ρ = m / V.',
       sol: 'V = 70 cm³ − 60 cm³ = 10 cm³. ρ = m / V = 78 g : 10 cm³ = <b>7,8 g/cm³</b>. Stal. Śruba wraca do kolana.',
       miss: [[78 / 70, 'Podziel masę przez objętość samej śruby, czyli przez różnicę poziomów wody.'], [1.3, 'Objętość śruby to różnica poziomów: 70 − 60 = 10 cm³.'], [7800, 'To wynik w kg/m³. Pytanie jest o g/cm³.']],
@@ -315,6 +324,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'G3', topic: 'B', kind: 'num', ans: 800, unit: 'kg/m³', title: 'Lampa naftowa',
       q: 'Na awaryjnej lampie w labie jest napis: nafta, 0,8 g/cm³. Szef woli kilogramy i metry. Ile to kg/m³?',
+      nudge: 'Ile gramów ma kilogram i ile centymetrów sześciennych mieści metr sześcienny?',
       hint: '1 g/cm³ = 1000 kg/m³, bo w 1 m³ mieści się milion cm³, a 1000 g to 1 kg.',
       sol: '0,8 g/cm³ = 0,8 · 1000 kg/m³ = <b>800 kg/m³</b>. Szef zadowolony. Na razie.',
       miss: [[.0008, 'W drugą stronę: z g/cm³ na kg/m³ mnożymy przez 1000.'], [80, 'Mnożymy przez 1000, a nie przez 100.'], [8000, 'Mnożymy przez 1000, a nie przez 10 000.']],
@@ -351,6 +361,7 @@ F7.unit('materia', {
       opts: ['Kilogram żelaza', 'Kilogram pierza', 'Obie tak samo', 'Nie da się tego stwierdzić'],
       why: ['Żelazo ma dużą gęstość. Kilogram żelaza to kostka o boku 5 cm.', null, 'Masa ta sama, ale gęstości bardzo różne. A objętość to masa przez gęstość.', 'Da się. Wystarczy znać gęstości: V = m / ρ.'],
       q: 'Test 412: na Mietka spadnie z półki kilogram pierza albo kilogram żelaza. Mietek może wybrać. Najpierw pyta: co zajmuje większą objętość?',
+      nudge: 'Skoro masa jest ta sama, co jeszcze decyduje o tym, ile miejsca coś zajmuje?',
       hint: 'Masa jest ta sama. Która substancja ma mniejszą gęstość? Zobacz symulację „Kilogram czego?”.',
       sol: '<b>Kilogram pierza</b>. Masa ta sama, ale pierze ma bardzo małą gęstość, więc zajmuje dużo więcej miejsca: V = m / ρ. Mietek wybiera pierze. Pierwszy dobry wybór w tym tygodniu.',
       fig: () => ground(142, 0, 240) + `<path d="M70 0V30M184 0V40" stroke="${INK}" stroke-width="2"/><rect x="38" y="30" width="64" height="34" rx="14" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M50 42q10-6 18 2M66 54q10-6 18 2" fill="none" stroke="#C9C2B4" stroke-width="2.5" stroke-linecap="round"/>` +
@@ -358,6 +369,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'G5', topic: 'B', kind: 'num', ans: 1.84, unit: 'kg', title: 'Oliwa do kolan',
       q: 'Szef kazał nasmarować Mietkowi kolana. Smaru zabrakło, więc Zośka przynosi 2 litry oliwy. Gęstość oliwy to 920 kg/m³. Jaka jest masa tej oliwy?',
+      nudge: 'Czy litry pasują do gęstości podanej w kilogramach na metr sześcienny?',
       hint: 'Zamień litry na m³: 2 l = 2 dm³ = 0,002 m³. Potem m = ρ · V.',
       sol: 'V = 2 l = 0,002 m³. m = ρ · V = 920 kg/m³ · 0,002 m³ = <b>1,84 kg</b>. Mniej niż 2 kg, bo oliwa ma mniejszą gęstość niż woda. Kolana dalej skrzypią.',
       miss: [[1840, 'Litry zamień na m³: 1 l = 0,001 m³. Wtedy wynik wyjdzie w kilogramach.'], [2, 'Tyle ważyłyby 2 litry wody. Oliwa ma mniejszą gęstość.'], [460, 'Gęstość trzeba pomnożyć przez objętość, a nie podzielić.']],
@@ -367,6 +379,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'G6', topic: 'B', kind: 'num', ans: 200, unit: 'cm³', title: 'Ołowiany ciężarek',
       q: 'Do testu trzeba dociążyć Mietka. Zośka przykręca mu ołowiany ciężarek o masie 2,26 kg. Gęstość ołowiu to 11 300 kg/m³. Jaka jest objętość ciężarka w cm³?',
+      nudge: 'Jak z masy i gęstości dostać objętość i jak potem przejść na centymetry sześcienne?',
       hint: 'V = m / ρ da wynik w m³. A 1 m³ = 1 000 000 cm³.',
       sol: 'V = m / ρ = 2,26 kg : 11 300 kg/m³ = 0,0002 m³ = <b>200 cm³</b>. Mniej niż szklanka, a waży ponad 2 kg. Mietek od teraz lekko przechyla się w lewo.',
       miss: [[.0002, 'To wynik w m³. Zamień na cm³: pomnóż przez 1 000 000.'], [.2, 'To wynik w dm³. A 1 dm³ = 1000 cm³.'], [5000, 'Odwrotnie: V = m / ρ, masa przez gęstość.'], [25538, 'Masę trzeba podzielić przez gęstość, a nie pomnożyć.']],
@@ -412,6 +425,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'P1', topic: 'C', kind: 'num', ans: 2000, unit: 'Pa', title: 'Skrzynia z kolanami',
       q: 'Skrzynia z zapasowymi kolanami Mietka ma ciężar 600 N. Pole jej podstawy wynosi 0,3 m². Jakie ciśnienie wywiera skrzynia na podłogę?',
+      nudge: 'Jaka siła przypada na każdy metr kwadratowy podłogi?',
       hint: 'p = F / S. Siła w niutonach, pole w m², wynik w paskalach.',
       sol: 'p = F / S = 600 N : 0,3 m² = <b>2000 Pa</b>, czyli 2 kPa. Kolan jest dużo. Mietek wie dlaczego.',
       miss: [[180, 'Ciśnienie to siła podzielona przez pole, a nie pomnożona.'], [.0005, 'Odwrotnie: siła przez pole, F / S.'], [2, 'To wynik w kPa. Pytanie jest o paskale.']],
@@ -419,6 +433,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'P2', topic: 'C', kind: 'num', ans: 40, unit: 'kPa', title: 'Stół na śniegu',
       q: 'Zośka stawia na śniegu stół z kamerą do zimowego testu. Razem mają 40 kg. Stół ma cztery nogi, każda dotyka śniegu powierzchnią 25 cm². Jakie ciśnienie stół wywiera na śnieg? Podaj w kPa.',
+      nudge: 'Ile nóg dotyka śniegu i jaką siłą stół naciska na nie wszystkie razem?',
       hint: 'F = m · g = 400 N. Pole czterech nóg: 4 · 25 cm² = 100 cm² = 0,01 m².',
       sol: 'F = 40 kg · 10 N/kg = 400 N. S = 4 · 25 cm² = 100 cm² = 0,01 m². p = 400 N : 0,01 m² = 40 000 Pa = <b>40 kPa</b>. Więcej niż Mietek w butach, więc stół zapadnie się głębiej.',
       miss: [[40000, 'To wynik w paskalach. Zamień na kPa: podziel przez 1000.'], [160, 'Stół ma cztery nogi, więc pole jest 4 razy większe.'], [4, 'Sprawdź dwie rzeczy: ciężar F = m · g = 400 N i pole 100 cm² = 0,01 m².']],
@@ -430,6 +445,7 @@ F7.unit('materia', {
       opts: ['Ostry nóż jest lżejszy', 'Ostry nóż zwiększa siłę nacisku', 'Małe pole ostrza daje duże ciśnienie', 'Ostrze zmniejsza ciśnienie'],
       why: ['Masa noża prawie się nie zmienia. Zmienia się pole, którym dotyka tortu.', 'Siła jest ta sama, ręka ta sama. Zmienia się pole powierzchni.', null, 'Odwrotnie. Mniejsze pole to większe ciśnienie.'],
       q: 'Urodziny labu. Mietek kroi tort tępym nożem i tort wygląda jak po teście zderzeniowym. Zośka bierze ostry nóż, naciska tak samo mocno i tnie równo. Dlaczego ostry nóż tnie lepiej?',
+      nudge: 'Czym różni się ostrze ostrego noża od tępego, kiedy dotyka tortu?',
       hint: 'p = F / S. Jakie pole ma ostrze, które dotyka tortu?',
       sol: 'Ostrze dotyka tortu bardzo <b>małym polem</b>. Przy tej samej sile ciśnienie p = F / S jest ogromne i nóż tnie. Tak samo działają igły, gwoździe i zęby. Tort Mietka nie przeżył testu.',
       fig: () => `<ellipse cx="110" cy="128" rx="84" ry="9" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="50" y="80" width="120" height="46" rx="6" fill="#FF9FD6" stroke="${INK}" stroke-width="2.5"/><path d="M52 102H168" stroke="#fff" stroke-width="5"/>` +
@@ -460,6 +476,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'P4', topic: 'C', kind: 'num', ans: 1500, unit: 'Pa', title: 'Kostka brukowa',
       q: 'Mietek kładzie na piasku kostkę brukową o masie 3 kg. Kostka leży ścianą o wymiarach 20 cm × 10 cm. Jakie ciśnienie wywiera na piasek?',
+      nudge: 'Skąd wziąć nacisk, skoro znasz tylko masę kostki?',
       hint: 'F = m · g = 30 N. S = 20 cm · 10 cm = 200 cm² = 0,02 m².',
       sol: 'F = 3 kg · 10 N/kg = 30 N. S = 0,2 m · 0,1 m = 0,02 m². p = F / S = 30 N : 0,02 m² = <b>1500 Pa</b>.',
       miss: [[.15, 'Zamień cm² na m²: 200 cm² = 0,02 m².'], [150, 'Masę zamień na ciężar: F = m · g = 30 N.'], [15000, '200 cm² to 0,02 m², a nie 0,002 m².'], [.015, 'Dwie poprawki: F = m · g = 30 N i 200 cm² = 0,02 m².']],
@@ -469,6 +486,7 @@ F7.unit('materia', {
       opts: ['Żeby zwiększyć ciśnienie na grunt', 'Żeby zmniejszyć ciśnienie na grunt', 'Żeby koparka była lżejsza', 'Dla wyglądu'],
       why: ['Odwrotnie. Wtedy koparka zapadałaby się w błoto.', null, 'Gąsienice są ciężkie. Ciężar się nie zmniejsza, rośnie pole.', 'Wygląd to bonus. Chodzi o duże pole i małe ciśnienie.'],
       q: 'Obok labu pracuje koparka. Zamiast kół ma szerokie gąsienice. Mietek pyta, czy to dla wyglądu. Po co koparce gąsienice?',
+      nudge: 'Czemu po błocie łatwiej przejść w szerokich butach niż w szpilkach?',
       hint: 'Ciężar koparki się nie zmienia. Co zmienia się dzięki gąsienicom?',
       sol: 'Gąsienice mają <b>duże pole</b>. Ciężar rozkłada się na dużą powierzchnię, więc <b>ciśnienie na grunt jest małe</b> i koparka nie grzęźnie w błocie. Tak samo działają narty i rakiety śnieżne.',
       fig: () => `<rect x="0" y="118" width="240" height="32" fill="#8A6A3A"/><path d="M0 118H240" stroke="${INK}" stroke-width="2.5"/>` +
@@ -478,6 +496,7 @@ F7.unit('materia', {
 
     { type: 'task', id: 'P6', topic: 'C', kind: 'num', ans: 50, unit: 'kg', title: 'Sanki na lodzie',
       q: 'Lód na stawie za labem wytrzyma ciśnienie najwyżej 25 kPa. Płozy sanek dotykają lodu powierzchnią 0,02 m². Jaka może być największa masa sanek razem z pasażerem?',
+      nudge: 'Skoro lód zniesie tylko określone ciśnienie, jaki największy nacisk przyjmą płozy?',
       hint: 'Przekształć wzór: F = p · S, a 25 kPa = 25 000 Pa. Na koniec m = F / g.',
       sol: 'F = p · S = 25 000 Pa · 0,02 m² = 500 N. m = F / g = 500 N : 10 N/kg = <b>50 kg</b>. Mietek z sankami ma 82 kg. Test odwołany. Pierwszy raz fizyka uratowała Mietka.',
       miss: [[500, 'To największy ciężar w niutonach. Zamień na masę: m = F / g.'], [.05, 'Zamień kPa na Pa: 25 kPa = 25 000 Pa.'], [.5, 'Zamień kPa na Pa i podziel ciężar przez g.'], [125000, 'Siła to p · S, a nie p / S.']],

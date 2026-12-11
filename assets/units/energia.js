@@ -94,6 +94,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'W1', topic: 'A', kind: 'num', ans: 1000, unit: 'J', title: 'Skrzynia na linie',
       q: 'Mietek ciągnie skrzynię z czujnikami przez cały korytarz labu. Lina jest pozioma, siła wynosi 50 N, a skrzynia przesuwa się o 20 m. Jaką pracę wykonuje Mietek?',
+      nudge: 'Które dwie wielkości z zadania decydują o tym, ile pracy wykonuje Mietek?',
       hint: 'Praca to siła razy droga przebyta w kierunku działania siły: W = F · s.',
       sol: 'W = F · s = 50 N · 20 m = <b>1000 J</b>, czyli 1 kJ. Skrzynia dojechała. Podziękowań nie było.',
       miss: [[2.5, 'Siłę trzeba pomnożyć przez drogę, a nie dzielić.'], [70, 'Siłę i drogę się mnoży, nie dodaje.'], [.4, 'Tu wyszło dzielenie drogi przez siłę. Praca to W = F · s.'], [1, 'Tyle jest w kilodżulach. Pole czeka na dżule.']],
@@ -104,6 +105,7 @@ F7.unit('energia', {
       opts: ['Zośka pcha skrzynię po podłodze', 'Mietek trzyma sztangę nad głową i stoi', 'Mietek wnosi plecak po schodach', 'Zośka podnosi kask z podłogi na półkę'],
       why: ['Skrzynia przesuwa się w kierunku siły. To jest praca.', null, 'Plecak jedzie w górę, siła Mietka też działa w górę. Praca jest.', 'Kask przesuwa się w górę, w kierunku siły. Praca jest.'],
       q: 'W której sytuacji praca w sensie fizycznym NIE jest wykonywana?',
+      nudge: 'Czego potrzeba poza samą siłą, żeby fizyk uznał wysiłek za pracę?',
       hint: 'Praca jest wykonywana tylko wtedy, gdy ciało przesuwa się w kierunku działania siły.',
       sol: 'Mietek działa na sztangę siłą, ale sztanga stoi w miejscu. s = 0, więc <b>W = F · 0 = 0</b>. Mięśnie się męczą, a pracy w sensie fizycznym nie ma. Mietek nie ma mięśni, a i tak się zmęczył.',
       fig: () => ground(128, 0, 240) + put(dummy({ pose: 'cheer', fx: 'sweat' }) + barbell, 60, 128, .6) +
@@ -111,6 +113,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'W3', topic: 'A', kind: 'num', ans: 80, unit: 'J', title: 'Głowa na półkę',
       q: 'Zapasowa głowa Mietka waży 4 kg. Zośka podnosi ją z podłogi na półkę 2 m wyżej. Jaką pracę wykonuje przeciw sile ciężkości?',
+      nudge: 'Z jaką siłą trzeba podnosić głowę, skoro znasz tylko jej masę?',
       hint: 'Najpierw ciężar: F = m · g, a g = 10 N/kg. Potem praca: W = F · h.',
       sol: 'F = 4 kg · 10 N/kg = 40 N. W = F · h = 40 N · 2 m = <b>80 J</b>. O tyle samo rośnie energia potencjalna głowy. Mietek woli nie patrzeć.',
       miss: [[8, 'Masę trzeba zamienić na ciężar: pomnóż przez g = 10 N/kg.'], [40, 'To ciężar głowy w niutonach. Pomnóż go jeszcze przez wysokość.'], [20, 'Ciężar razy wysokość, a nie przez wysokość.']],
@@ -147,6 +150,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'W4', topic: 'A', kind: 'num', ans: 600, unit: 'W', title: 'Wyciągarka',
       q: 'Wyciągarka wciąga Mietka na wieżę zrzutową. Jej silnik wykonuje przy tym pracę 36 000 J w ciągu 1 minuty. Jaka jest średnia moc silnika?',
+      nudge: 'Co moc mówi o pracy i czasie i w jakiej jednostce czasu ją liczymy?',
       hint: 'P = W / t. Czas podaj w sekundach: 1 min = 60 s.',
       sol: 'P = W / t = 36 000 J : 60 s = <b>600 W</b>. Mietek jest już na górze. Co będzie dalej, pokaże temat o energii.',
       miss: [[36000, 'Czas trzeba podać w sekundach: 1 min = 60 s.'], [2160000, 'Moc to praca podzielona przez czas, a nie pomnożona.'], [.6, 'Tyle jest w kilowatach. Pole czeka na waty.']],
@@ -158,6 +162,7 @@ F7.unit('energia', {
       opts: ['Mietek: 100 J w 2 s', 'Zośka: 1500 J w 10 s', 'Wózek testowy: 60 J w 0,5 s', 'Szef: 3000 J w 30 s'],
       why: ['100 J : 2 s = 50 W. Najmniej z całej czwórki.', null, '60 J : 0,5 s = 120 W. Blisko, ale nie.', '3000 J : 30 s = 100 W. Najwięcej pracy, ale rozłożonej na długo.'],
       q: 'Dzień pomiarów w labie. Każdy coś dźwiga, a stoper liczy. Kto ma największą moc?',
+      nudge: 'Jak uczciwie porównać kogoś, kto pracował krótko, z kimś, kto pracował długo?',
       hint: 'Dla każdego policz P = W / t i porównaj wyniki.',
       sol: 'Mietek 50 W, <b>Zośka 150 W</b>, wózek 120 W, Szef 100 W. Szef wykonał najwięcej pracy, ale moc mówi, <b>jak szybko</b> praca jest wykonywana. Szef i tak uważa, że wygrał.',
       fig: () => ground(126, 0, 240) + put(dummy({ pose: 'cheer', who: ZOSKA }) + crate(-24, -138, 48, 34), 50, 126, .6) +
@@ -166,6 +171,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'W6', topic: 'A', kind: 'num', ans: 60, unit: 's', title: 'Pompa w hali',
       q: 'Po teście z hydrantem w hali stoi woda. Pompa o mocy 0,5 kW musi wykonać pracę 30 kJ, żeby ją wypompować. Ile sekund będzie pracować?',
+      nudge: 'Jak z pracy i mocy dostać czas i czy przedrostek kilo coś tu zmienia?',
       hint: 'Przekształć wzór: t = W / P. Najpierw jednostki: 0,5 kW = 500 W, 30 kJ = 30 000 J.',
       sol: 't = W / P = 30 000 J : 500 W = <b>60 s</b>, czyli minutę. Przez tę minutę Mietek stoi w wodzie po kostki. Jest wodoodporny. Podobno.',
       miss: [[15, 'Pracę trzeba podzielić przez moc, nie pomnożyć.'], [.0167, 'Odwrotnie: t = W / P, praca przez moc.'], [15000000, 'Czas to praca przez moc, a nie razy moc.'], [.06, '30 kJ to 30 000 J. Zamień jednostki przed dzieleniem.'], [60000, '0,5 kW to 500 W. Zamień kilowaty na waty.']],
@@ -216,6 +222,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'E1', topic: 'B', kind: 'num', ans: 100, unit: 'J', title: 'Kamera nad torem',
       q: 'Kamera do nagrywania testów ma masę 2 kg i wisi 5 m nad torem. Jaką ma energię potencjalną ciężkości względem toru?',
+      nudge: 'Od czego zależy energia czegoś, co wisi wysoko nad ziemią?',
       hint: 'E<sub>p</sub> = m · g · h, a g = 10 N/kg.',
       sol: 'E<sub>p</sub> = m · g · h = 2 kg · 10 N/kg · 5 m = <b>100 J</b>. Gdyby kamera spadła, ta energia zamieniłaby się w kinetyczną. Mietek stoi dokładnie pod nią. Przypadek.',
       miss: [[10, 'Brakuje g = 10 N/kg.'], [20, 'To ciężar kamery w niutonach. Pomnóż go jeszcze przez wysokość.'], [50, 'Dzielenie przez 2 jest we wzorze na energię kinetyczną. Tu go nie ma.']],
@@ -224,6 +231,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'E2', topic: 'B', kind: 'num', ans: 400, unit: 'J', title: 'Pościg za wózkiem',
       q: 'Wózek testowy odjechał sam, bez Mietka. Zośka biegnie za nim z prędkością 4 m/s. Ma masę 50 kg. Jaką ma energię kinetyczną?',
+      nudge: 'Które wielkości z zadania mówią, ile energii ma biegnąca Zośka?',
       hint: 'E<sub>k</sub> = m · v² / 2. Prędkość najpierw podnieś do kwadratu.',
       sol: 'E<sub>k</sub> = m · v² / 2 = 50 kg · (4 m/s)² / 2 = 50 · 16 / 2 = <b>400 J</b>. Wózek i tak ma przewagę. Mietek kibicuje wózkowi.',
       miss: [[800, 'Zabrakło dzielenia przez 2.'], [100, 'Prędkość trzeba podnieść do kwadratu: 4² = 16.'], [200, 'm · v to jeszcze nie energia. Potrzebne v² i dzielenie przez 2.']],
@@ -234,6 +242,7 @@ F7.unit('energia', {
       opts: ['Tyle samo', '2 razy większą', '4 razy większą', '8 razy większą'],
       why: ['Prędkość się zmieniła, więc energia kinetyczna też.', 'Kusi, ale w E<sub>k</sub> prędkość jest do kwadratu.', null, '8 razy byłoby przy sześcianie. We wzorze jest kwadrat.'],
       q: 'TEST 031: wózek z Mietkiem uderza w ścianę przy 20 km/h. TEST 032: ten sam wózek, ten sam Mietek, 40 km/h. Ile razy większą energię kinetyczną ma wózek w teście 032?',
+      nudge: 'Jak prędkość wchodzi do wzoru na energię kinetyczną?',
       hint: 'We wzorze E<sub>k</sub> = m · v² / 2 prędkość jest do kwadratu.',
       sol: 'Prędkość rośnie 2 razy, więc v² rośnie 2² = <b>4 razy</b>. Energia kinetyczna rośnie tak samo. Dlatego zderzenie przy 40 km/h jest dużo groźniejsze niż przy 20 km/h. Mietek potwierdza. Zdjęcia w raporcie.',
       fig: () => [[62, '031', '20 km/h', 30], [136, '032', '40 km/h', 58]].map(([y, n, s, l]) =>
@@ -272,6 +281,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'E4', topic: 'B', kind: 'num', ans: 4, unit: 'm/s', title: 'Telefon z biurka',
       q: 'Telefon Zośki zsuwa się z biurka wysokiego na 0,8 m. Z jaką prędkością uderzy w podłogę? Pomiń opór powietrza.',
+      nudge: 'W jaką energię zamienia się energia telefonu leżącego na biurku, kiedy spada?',
       hint: 'E<sub>p</sub> zamienia się w E<sub>k</sub>: m · g · h = m · v² / 2. Masa się skraca, więc v² = 2 · g · h.',
       sol: 'v² = 2 · g · h = 2 · 10 N/kg · 0,8 m = 16 m²/s², więc v = √16 = <b>4 m/s</b>. Masa telefonu nie ma tu znaczenia. Etui ma.',
       miss: [[16, 'To v². Wyciągnij jeszcze pierwiastek.'], [8, 'To g · h. Brakuje dwójki i pierwiastka: v² = 2 · g · h.'], [2.83, 'To pierwiastek z 8. A v² = 2 · g · h = 16.']],
@@ -283,6 +293,7 @@ F7.unit('energia', {
       opts: ['W punkcie A albo C', 'W punkcie B, na samym dole', 'W połowie wysokości', 'Wszędzie taka sama'],
       why: ['W A i C Mietek na moment staje. Tam E<sub>k</sub> = 0.', null, 'Tam część energii jest jeszcze potencjalna. Niżej więcej jej zamieni się w kinetyczną.', 'Suma E<sub>p</sub> + E<sub>k</sub> jest stała, ale każda z nich osobno się zmienia.'],
       q: 'Mietek huśta się między punktami A i C. Test, ale akurat przyjemny. Opory ruchu pomijamy. Gdzie jego energia kinetyczna jest największa?',
+      nudge: 'Na jakie dwie energie dzieli się energia Mietka na huśtawce?',
       hint: 'Energia mechaniczna się nie zmienia. Gdzie energia potencjalna jest najmniejsza?',
       sol: 'W najniższym punkcie B energia potencjalna jest najmniejsza, więc <b>kinetyczna jest największa</b> i Mietek pędzi najszybciej. W A i C na moment staje: tam E<sub>k</sub> = 0.',
       fig: () => `<path d="M24 10L8 146M216 10L232 146" stroke="${INK}" stroke-width="3"/><path d="M18 10H222" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` + ground(146, 0, 240) +
@@ -293,6 +304,7 @@ F7.unit('energia', {
 
     { type: 'task', id: 'E6', topic: 'B', kind: 'num', ans: 2.5, unit: 'J', title: 'Piłka do kosza',
       q: 'Zośka upuszcza z wysokości 2 m piłkę do kosza o masie 0,5 kg. Piłka odbija się tylko na 1,5 m. Ile energii mechanicznej zamieniło się w energię wewnętrzną piłki i podłogi?',
+      nudge: 'Po co w zadaniu wysokość odbicia i co mówi o energii piłki?',
       hint: 'Porównaj E<sub>p</sub> piłki na starcie i w najwyższym punkcie po odbiciu.',
       sol: 'Na starcie E<sub>p</sub> = 0,5 kg · 10 N/kg · 2 m = 10 J. Po odbiciu E<sub>p</sub> = 0,5 · 10 · 1,5 = 7,5 J. Różnica, <b>2,5 J</b>, zamieniła się w energię wewnętrzną piłki i podłogi oraz w dźwięk. Energia nie znika. Przestaje się tylko przydawać.',
       miss: [[10, 'To energia na starcie. Odejmij tę po odbiciu.'], [7.5, 'To energia po odbiciu. Szukamy różnicy.'], [.25, 'Brakuje g = 10 N/kg.']],
