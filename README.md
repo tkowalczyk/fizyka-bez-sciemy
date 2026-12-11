@@ -1,4 +1,4 @@
-# Fizyka bez ściemy
+# Fizyka? Umiem sam.
 
 Fizyka 7 klasy w kartach, przewijana jak TikTok. Pięć działów, 29 eksperymentów do klikania, 95 zadań z podpowiedziami i punktami, a na koniec każdego tematu rundy „prawda czy ściema” do przesuwania palcem i sprawdzian bez podpowiedzi.
 

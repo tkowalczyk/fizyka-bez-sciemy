@@ -1,4 +1,4 @@
-/* Fizyka bez ściemy: silnik feedu, stan, wspólne rysunki. Działy rejestrują się przez F7.unit(id, {...}). */
+/* Umiem sam (fizyka 7 klasy): silnik feedu, stan, wspólne rysunki. Działy rejestrują się przez F7.unit(id, {...}). */
 {
 'use strict';
 const F7 = window.F7 = { units: {} };
@@ -720,7 +720,7 @@ function bind() {
     const s = e.target.closest('.story');
     if (s) { if (F7.units[s.dataset.u]) location.hash = s.dataset.u; else toast(`${meta(s.dataset.u).name}: ten dział jest jeszcze w produkcji.`); return; }
     if (e.target.closest('#hGo')) { location.hash = $('#hGo').dataset.u; return; }
-    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka bez ściemy: ${T.pts}/${T.max} pkt, samodzielnie ${T.own}/${T.n} zadań${xsTxt(T)}, ranga „${rank(T.rp)}”. Pobijesz?`, ''); }
+    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka? Umiem sam. ${T.pts}/${T.max} pkt, samodzielnie ${T.own}/${T.n} zadań${xsTxt(T)}, ranga „${rank(T.rp)}”. Pobijesz?`, ''); }
   });
   feed().addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -736,7 +736,7 @@ function bind() {
       case 'down': go(i + 1); break;
       case 'home': location.hash = 'start'; break;
       case 'go-unit': location.hash = b.dataset.u; break;
-      case 'share-unit': { const s = stats(uid); share(`Fizyka bez ściemy, ${meta(uid).name}: ${s.pts}/${s.max} pkt, samodzielnie ${s.own}/${s.n} zadań${xsTxt(s)}. Ranga „${rank(s.rp)}”. Pobijesz?`, uid); break; }
+      case 'share-unit': { const s = stats(uid); share(`Fizyka? Umiem sam. ${meta(uid).name}:${s.pts}/${s.max} pkt, samodzielnie ${s.own}/${s.n} zadań${xsTxt(s)}. Ranga „${rank(s.rp)}”. Pobijesz?`, uid); break; }
       case 'tstart': tStart(c, card, false); break;
       case 'tre': tStart(c, card, true); break;
       case 'topt': tPick(c, card, +b.dataset.o); break;
