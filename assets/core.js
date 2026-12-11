@@ -7,8 +7,8 @@ const fmt = (x, d = 2) => { const p = 10 ** d; return (Math.round(x * p) / p).to
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const pick = a => a[Math.floor(Math.random() * a.length)];
-/* typografia: liczba zostaje przy jednostce, jednoliterowe słowa nie wiszą na końcu wiersza (tylko tekst poza tagami) */
-const nb = s => String(s == null ? '' : s).split(/(<[^>]+>)/).map((p, i) => i % 2 ? p : p.replace(/(\d) (?=\S)/g, '$1 ').replace(/(^|[\s(„])([aiouwzAIOUWZ]) /g, '$1$2 ')).join('');
+/* typografia: liczba zostaje przy jednostce, jednoliterowe słowa i znak · lub × nie wiszą na końcu wiersza (tylko tekst poza tagami) */
+const nb = s => String(s == null ? '' : s).split(/(<[^>]+>)/).map((p, i) => i % 2 ? p : p.replace(/([·×]) /g, '$1 ').replace(/(\d) (?=\S)/g, '$1 ').replace(/(^|[\s(„])([aiouwzAIOUWZ]) /g, '$1$2 ')).join('');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = Math.PI / 180, r1 = n => Math.round(n * 10) / 10;
 
