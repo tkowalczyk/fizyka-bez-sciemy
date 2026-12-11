@@ -118,14 +118,24 @@ const SW_BAD = ['Pudło.', 'Nabrało cię? Spoko, każdego kiedyś nabierze.', '
 const RANKS = [[0, 'Turysta w labie'], [10, 'Stażysta od zderzeń'], [30, 'Ogarnia wzory'], [50, 'Postrach kartkówek'], [75, 'Szef labu się boi'], [95, 'Final boss fizyki']];
 const rank = p => RANKS.filter(r => p >= r[0]).pop()[1];
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+/* reakcje na wynik Sprawdzianu: komplet, ≥80%, ≥60%, coś, zero */
+const XRE = [
+  ['Komplet bez żadnej pomocy. Szef sprawdzał dwa razy i nic nie znalazł.', 'Wszystko dobrze, ani jednej podpowiedzi. To już siedzi w głowie.'],
+  ['Jedno pudło, reszta czysto. Pudło jest na liście niżej, rzuć okiem.', 'Prawie komplet. To, co niżej na czerwono, warto zrobić jeszcze raz.'],
+  ['Większość siedzi w głowie, reszta jeszcze w Pomocy. Pudła są niżej.'],
+  ['Bez podpowiedzi idzie gorzej niż z nimi. Każdemu. Po to jest sprawdzian: pudła są niżej, a powtórka czeka.'],
+  ['Zero. Mietek też tak zaczynał, a dziś zderza się zawodowo. Zadania z listy czekają.']
+];
+const plural = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 
 /* ========== stan (localStorage, z try/catch) ========== */
 const KEY = 'fizyka-bez-sciemy-v1';
-let S = { t: {}, w: {}, streak: 0, best: 0, last: null };
+let S = { t: {}, w: {}, x: {}, streak: 0, best: 0, last: null };
 function load(d) {
   try { d = d || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
-  if (d && typeof d === 'object' && d.t) S = { t: {}, w: {}, streak: 0, best: 0, last: null, ...d };
+  if (d && typeof d === 'object' && d.t) S = { t: {}, w: {}, x: {}, streak: 0, best: 0, last: null, ...d };
   if (!S.w || typeof S.w !== 'object') S.w = {};
+  if (!S.x || typeof S.x !== 'object' || Array.isArray(S.x)) S.x = {};
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* bez pamięci też działa */ } };
 /* sol: 1 = Ściąga, 2 = dwa pudła w zadaniu z wyborem; w obu razach 0 pkt i rozwiązanie na wierzchu.
@@ -138,23 +148,36 @@ function TS(u, id) {
   if (t.last == null) t.last = '';
   return t;
 }
+/* Sprawdzian: S.x['ruch:A'] = pierwsze podejście, jedyne, które się liczy. sel = wylosowane zadania (ich warianty), a = odpowiedzi,
+   ok = 1/0, k = pytanie na ekranie, sc = wynik, wpisany przy ostatniej odpowiedzi. Powtórki żyją tylko w pamięci (rets). */
+function XS(key) {
+  const x = S.x[key];
+  if (!x || typeof x !== 'object' || !Array.isArray(x.sel) || !x.sel.length) { delete S.x[key]; return null; }
+  if (!Array.isArray(x.a)) x.a = [];
+  if (!Array.isArray(x.ok)) x.ok = [];
+  x.k = clamp(+x.k || 0, 0, x.sel.length);
+  if (x.sc == null && x.a.length >= x.sel.length) x.sc = x.ok.reduce((s, v) => s + (+v || 0), 0);
+  return x;
+}
 /* samodzielnie = zaliczone bez Pomocy i bez Ściągi; tylko takie punkty (plus pierwsze podejście w rundach) liczą się do rangi */
 const solo = s => !!(s && s.done && !s.sol && !s.h);
 function stats(id) {
   const U = F7.units[id]; if (!U) return null;
-  let pts = 0, max = 0, done = 0, n = 0, own = 0, hp = 0; const top = {};
+  let pts = 0, max = 0, done = 0, n = 0, own = 0, hp = 0, xp = 0, xm = 0, xn = 0; const top = {};
+  Object.keys(U.topics || {}).forEach(t => { const x = XS(id + ':' + t); if (x && x.sc != null) { xn++; xp += +x.sc || 0; xm += x.sel.length; } });
   U.cards.forEach(c => {
     const T = top[c.topic] || (top[c.topic] = { pts: 0, max: 0 });
     if (c.type === 'task') { n++; max += 3; T.max += 3; const s = S.t[id + ':' + c.id]; if (s && s.done) { const v = +s.s || 0; done++; pts += v; T.pts += v; if (solo(s)) { own++; hp += v; } } }
     if (c.type === 'swipe') c.items.forEach(it => { max++; T.max++; const v = S.w[id + ':' + it.id]; if (v != null) { pts += +v || 0; T.pts += +v || 0; hp += +v || 0; } });
   });
-  return { pts, max, done, n, top, own, hp, rp: pct(hp, max) };
+  return { pts, max, done, n, top, own, hp, rp: pct(hp, max), xp, xm, xn };
 }
 function totals() {
-  let pts = 0, max = 0, own = 0, n = 0, hp = 0;
-  F7.META.forEach(m => { const s = stats(m.id); if (s) { pts += s.pts; max += s.max; own += s.own; n += s.n; hp += s.hp; } });
-  return { pts, max, own, n, p: pct(pts, max), rp: pct(hp, max) };
+  let pts = 0, max = 0, own = 0, n = 0, hp = 0, xp = 0, xm = 0, xn = 0;
+  F7.META.forEach(m => { const s = stats(m.id); if (s) { pts += s.pts; max += s.max; own += s.own; n += s.n; hp += s.hp; xp += s.xp; xm += s.xm; xn += s.xn; } });
+  return { pts, max, own, n, p: pct(pts, max), rp: pct(hp, max), xp, xm, xn };
 }
+const xsTxt = s => s.xn ? `, sprawdziany ${s.xp}/${s.xm}` : '';
 
 /* ========== drobiazgi UI ========== */
 let toastT = 0;
@@ -169,7 +192,8 @@ async function share(text, hash) {
   catch (e) { $('#copyX').value = full; $('#copy').hidden = false; $('#copyX').select(); }
 }
 
-const soloHTML = s => `<div class="rep-s">Samodzielnie: <b>${s.own}/${s.n}</b> zadań</div>`;
+/* Sprawdziany: punkty z pierwszych podejść, liczone tylko w tematach, gdzie sprawdzian już był */
+const soloHTML = s => `<div class="rep-s"><span>Samodzielnie: <b>${s.own}/${s.n}</b> zadań</span><span>Sprawdziany: <b>${s.xn ? `${s.xp}/${s.xm}` : '–'}</b></span></div>`;
 
 /* ========== ekran główny ========== */
 function renderHome() {
@@ -201,7 +225,7 @@ function renderHome() {
 }
 
 /* ========== feed działu ========== */
-let U = null, uid = '', list = [], cur = 0, io = null, sims = {}, sh = null, armedReset = 0;
+let U = null, uid = '', list = [], cur = 0, io = null, sims = {}, sh = null, armedReset = 0, V = {}, rets = {}, tpick = null;
 const feed = () => $('#feed');
 const cardEl = i => $(`.card[data-i="${i}"]`, feed());
 const cid = c => `${uid}-${String(c.id).toLowerCase()}`;
@@ -232,7 +256,7 @@ const CARD = {
   },
   task(c, i) {
     const st = TS(uid, c.id);
-    return `<section class="card k-task${st.done ? ' done' : ''}" id="${cid(c)}" data-i="${i}">
+    return `<section class="card k-task${st.done ? ' done' : ''}${st.done && busy(c.topic) ? ' tlock' : ''}" id="${cid(c)}" data-i="${i}">
       <div class="fig"><svg class="st" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${c.fig ? c.fig() : ''}</svg>
         <div class="rail"><button type="button" class="rb" data-a="hint" aria-label="${helpLabel(c, st)}">${ic('bulb')}<b class="hb${helpTag(c, st)[1]}">${helpTag(c, st)[0]}</b><span>Pomoc</span></button><button type="button" class="rb${locked(st) ? ' lock' : ''}" data-a="sol"${locked(st) ? ' aria-disabled="true"' : ''}>${ic('note')}${ic('lock', 'lk')}<span>Ściąga</span></button><button type="button" class="rb" data-a="dare">${ic('share')}<span>Wyzwij</span></button></div>
         <div class="stampw">${st.done ? stampHTML(st, false) : ''}</div>
@@ -244,6 +268,7 @@ const CARD = {
       <div class="deck">${deckHTML(c)}</div><div class="sw-res" aria-live="polite"></div>
       <div class="sw-b"><button type="button" class="sb no" data-a="no">${ic('x')}<span>Ściema</span></button><span class="sw-n"></span><button type="button" class="sb yes" data-a="yes">${ic('check')}<span>Prawda</span></button></div></section>`;
   },
+  test(c, i) { const t = testView(c); return `<section class="card k-test${t.mid ? ' mid' : ''}" id="${cid(c)}" data-i="${i}">${t.html}</section>`; },
   end(c, i) { return `<section class="card k-end" id="${uid}-koniec" data-i="${i}">${endHTML()}</section>`; }
 };
 
@@ -278,11 +303,13 @@ function ansHTML(c, st) {
     : `<button type="button" class="numf" data-a="num"><b class="${st.last ? 'was' : ''}">${st.last ? esc(st.last) : '?'}</b><span>${c.unit}</span><em>${st.last ? 'Popraw wynik' : 'Wpisz wynik'}</em></button>`;
 }
 function fbHTML(c, st, extra) {
+  if (st.done && busy(c.topic)) return `${extra}<div class="sol">${nb('Odpowiedź i rozwiązanie wrócą po sprawdzianie z tego tematu. Bez podglądania.')}</div>`;
   if (st.done) return `${extra}<div class="sol"><b>Rozwiązanie.</b> ${nb(c.sol)}</div>`;
   return (helpStep(c, st) ? nudgeBox(c) : '') + (st.h ? hintBox(c) : '') + extra;
 }
 function refreshTask(card, c, st, extra = '') {
   card.classList.toggle('done', !!st.done);
+  card.classList.toggle('tlock', !!st.done && busy(c.topic));
   $('.ans', card).innerHTML = ansHTML(c, st);
   $('.pips', card).innerHTML = pips(c, st);
   $('.fb', card).innerHTML = fbHTML(c, st, extra);
@@ -299,7 +326,7 @@ function fit(cards) {
   cards.forEach(c => c.classList.remove('fit1', 'fit2', 'fit3'));
   ['fit1', 'fit2', 'fit3'].forEach((k, j) => cards.filter(c => (!j || c.classList.contains('fit' + j)) && spill(c)).forEach(c => c.classList.add(k)));
 }
-const fitAll = () => { if (!$('#unit').hidden) fit($$('.k-task', feed())); };
+const fitAll = () => { if (!$('#unit').hidden) fit($$('.k-task, .k-test', feed())); };
 const near = (x, v, tol) => Math.abs(x - v) <= (tol != null ? tol : Math.max(Math.abs(v) * .01, 1e-6));
 
 /* sol: 0 = własny wynik, 1 = Ściąga, 2 = dwa pudła; extra idzie nad rozwiązanie */
@@ -328,6 +355,7 @@ function mc(c, card, j) {
 /* 1. dotknięcie: Naprowadzenie (gratis, nie psuje „samodzielnie”); 2.: pełna Pomoc jak dotąd, za 1 pkt */
 function hint(c, card) {
   const st = TS(uid, c.id);
+  if (st.done && busy(c.topic)) { toast('Podpowiedzi wrócą po sprawdzianie z tego tematu.'); return; }
   if (st.done) { if (!$('.fb .hint', card)) { $('.fb', card).insertAdjacentHTML('afterbegin', nudgeBox(c) + hintBox(c)); fit([card]); } return; }
   if (!helpStep(c, st) && c.nudge) {
     st.n = 1; save();
@@ -356,11 +384,127 @@ function solReq(c, card, b) {
 }
 const DARE = [t => `Zadanie „${t}” z fizyki. Mietek poległ. Ty dasz radę?`, t => `Rozwiąż „${t}” bez ściągi, to pogadamy.`, t => `3 punkty za pierwszym razem w „${t}”. Stawiam, że nie dasz rady.`];
 
-/* klawiatura numeryczna */
-function openSheet(c, card) {
-  if (TS(uid, c.id).done) return;
-  sh = { c, card, v: '' };
-  $('#shT').innerHTML = c.title; $('#shU').innerHTML = c.unit; $('#shFb').textContent = ''; shV();
+/* ========== Sprawdzian: po rundzie swipe każdego tematu, otwiera się po wszystkich zadaniach tematu ========== */
+const xkey = c => uid + ':' + c.topic;
+const topicTasks = t => U.cards.filter(c => c.type === 'task' && c.topic === t);
+const srcOf = id => U.cards.find(c => c.type === 'task' && c.id === id);
+/* pierwsze podejście z zapisu; niedokończone, które wskazuje na nieistniejący wariant, przepada */
+function firstRun(c) {
+  const k = xkey(c), x = XS(k);
+  if (x && x.sc == null && !x.sel.every(id => V[id])) { delete S.x[k]; save(); return null; }
+  return x;
+}
+const runOf = c => rets[xkey(c)] || firstRun(c);
+/* trwa sprawdzian z tematu: rozwiązania zadań tego tematu chowają się do końca */
+const busy = t => { const k = uid + ':' + t, r = rets[k] || XS(k); return !!(r && r.sc == null); };
+/* kolejność: Ściąga albo dwa pudła, potem pełna Pomoc, potem reszta; w każdej grupie losowo. Powtórka najpierw bierze zadania spoza 1. podejścia */
+function pickSel(t, avoid = []) {
+  const grp = c => { const s = TS(uid, c.id); return s.sol ? 0 : s.h ? 1 : 2; };
+  return shuffle(topicTasks(t).filter(c => V[c.id])).sort((a, b) => (avoid.includes(a.id) - avoid.includes(b.id)) || grp(a) - grp(b)).slice(0, 5).map(c => c.id);
+}
+const sheetFig = lock => ground(132, 8, 232) + put(dummy({ fx: lock ? '' : 'sweat' }), 64, 132, .8) +
+  `<g transform="translate(118 8) rotate(3)"><rect width="104" height="114" rx="5" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="1.25" y="1.25" width="101.5" height="21" rx="4" fill="${INK}"/>` + tx(52, 16.5, 'SPRAWDZIAN', 'lab', 'middle') +
+  [40, 56, 72, 88, 104].map((y, j) => `<path d="M14 ${y}H${j % 2 ? 66 : 90}" stroke="#cfccc2" stroke-width="3.5" stroke-linecap="round"/>`).join('') +
+  (lock ? `<g transform="translate(70 80)"><path d="M-11 -6v-9a11 11 0 0 1 22 0v9" fill="none" stroke="${INK}" stroke-width="5"/><rect x="-17" y="-8" width="34" height="27" rx="5" fill="${YEL}" stroke="${INK}" stroke-width="3"/><circle cy="4" r="3.5" fill="${INK}"/></g>` : mark(13, 78, 86)) + '</g>';
+function tLock(c, left) {
+  return `<div class="t-in">${who(c)}<figure class="t-fig"><svg class="st" viewBox="0 0 240 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${sheetFig(1)}</svg></figure>
+    <h2>Sprawdzian</h2><p class="t-big">${plural(left.length, 'Zostało 1 zadanie', `Zostały ${left.length} zadania`, `Zostało ${left.length} zadań`)}</p>
+    <p class="cl">${nb(`Otwiera się, gdy zrobisz wszystkie zadania z tematu „${topicName(c)}”. Obojętnie jak: samodzielnie, z Pomocą czy ze Ściągą.`)}</p>
+    <button type="button" class="btn alt" data-a="tgo" data-g="${list.indexOf(left[0])}">${plural(left.length, 'Do tego zadania', 'Do pierwszego z nich', 'Do pierwszego z nich')}</button></div>`;
+}
+function tReady(c) {
+  const n = Math.min(5, topicTasks(c.topic).filter(t => V[t.id]).length);
+  return `<div class="t-in">${who(c)}<figure class="t-fig"><svg class="st" viewBox="0 0 240 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${sheetFig(0)}</svg></figure>
+    <h2>Sprawdzian</h2><p class="t-big">${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}: ta sama fizyka, nowe liczby</p>
+    <ul class="t-rules"><li>Jedna próba na pytanie</li><li>Bez Pomocy i bez Ściągi</li><li>Liczy się tylko pierwsze podejście</li><li>Punkty z zadań i ranga zostają, jak są</li></ul>
+    <p class="cl">${nb('Z Pomocą zadania idą łatwiej. Sprawdzian pokazuje, co zostaje w głowie bez niej.')}</p>
+    <button type="button" class="btn" data-a="tstart">${ic('play', 'fill')}Zaczynam</button></div>`;
+}
+function tQ(c, run) {
+  const v = V[run.sel[run.k]], n = run.sel.length, done = run.a.length > run.k, a = run.a[run.k], pk = tpick && tpick.k === xkey(c) + ':' + run.k ? tpick.j : null;
+  const dots = run.sel.map((_, j) => `<li class="${j < run.a.length ? (run.ok[j] ? 'ok' : 'bad') : j === run.k ? 'cur' : ''}"></li>`).join('');
+  let ans, fb = '', btn = '';
+  if (v.opts) ans = `<div class="opts">${done ? `<button type="button" class="opt good" disabled><i>${'ABCD'[v.ans]}</i><span>${nb(v.opts[v.ans])}</span></button>`
+    : v.opts.map((o, j) => `<button type="button" class="opt${pk === j ? ' pick' : ''}" data-a="topt" data-o="${j}" aria-pressed="${pk === j}"><i>${'ABCD'[j]}</i><span>${nb(o)}</span></button>`).join('')}</div>`;
+  else ans = done ? `<div class="numf ok"><b>${fmt(v.ans, 3)}</b><span>${v.unit}</span></div>`
+    : `<button type="button" class="numf" data-a="tnum"><b>?</b><span>${v.unit}</span><em>Wpisz wynik</em></button>`;
+  if (done) {
+    fb = (run.ok[run.k] ? `<p class="re"><b>${SW_OK[run.k % SW_OK.length]}</b></p>`
+      : `<div class="miss">${nb(`Pudło. ${v.opts ? `Twoja odpowiedź: ${'ABCD'[a]}.` : `Twój wynik: ${esc(a)} ${v.unit}.`}`)}</div>`) + `<div class="sol"><b>Rozwiązanie.</b> ${nb(v.sol)}</div>`;
+    btn = `<button type="button" class="btn" data-a="tnext">${run.k + 1 < n ? 'Dalej' : 'Wynik'}</button>`;
+  } else if (v.opts) btn = `<button type="button" class="btn" data-a="tok"${pk == null ? ' disabled' : ''}>Sprawdź</button>`;
+  return `<div class="tq">${who(c)}<div class="th"><h2>Sprawdzian</h2><span class="tn">${run.k + 1}/${n}</span></div><ol class="tdots" aria-label="Pytanie ${run.k + 1} z ${n}">${dots}</ol>` +
+    `${run.re ? `<p class="t-tag">${nb('Powtórka, wynik się nie zmienia')}</p>` : ''}<p class="q">${nb(v.q)}</p></div>` +
+    `<div class="ans">${ans}</div><div class="fb" aria-live="polite">${fb}</div><div class="t-b">${btn}</div>`;
+}
+function tRes(c, run, first) {
+  const n = run.sel.length, sc = run.sc, r = sc / n, band = r === 1 ? 0 : r >= .8 ? 1 : r >= .6 ? 2 : r > 0 ? 3 : 4, re = XRE[band][sc % XRE[band].length];
+  const rows = run.sel.map((id, j) => { const s = srcOf(id), ok = run.ok[j]; return `<li><button type="button" class="t-row${ok ? '' : ' bad'}" data-a="tgo" data-g="${list.indexOf(s)}" aria-label="${ok ? 'Dobrze' : 'Pudło'}: ${esc(s.title)}. Przejdź do zadania">${ic(ok ? 'check' : 'x')}<span>${s.title}</span></button></li>`; }).join('');
+  return `<div class="t-in">${who(c)}<h2 class="t-sc">${run.re ? 'Powtórka' : 'Sprawdzian'}: ${sc}/${n}</h2><p class="re">${nb(re)}</p>` +
+    `${run.re && first ? `<p class="t-note">${nb(`Do wyniku liczy się pierwsze podejście: ${first.sc}/${first.sel.length}.`)}</p>` : ''}<ol class="t-list">${rows}</ol>` +
+    `<div class="end-b"><button type="button" class="btn alt" data-a="tre">${ic('redo')}${run.re ? 'Jeszcze raz, na trening' : 'Powtórka, na trening'}</button><button type="button" class="btn" data-a="tshare">${ic('share')}Wyzwij ziomka</button></div></div>`;
+}
+function testView(c) {
+  const first = firstRun(c), run = rets[xkey(c)] || first;
+  if (run && run.k < run.sel.length) return { html: tQ(c, run), mid: 0 };
+  if (run) return { html: tRes(c, run, first), mid: 1 };
+  const left = topicTasks(c.topic).filter(t => !TS(uid, t.id).done);
+  return { html: left.length ? tLock(c, left) : tReady(c), mid: 1 };
+}
+function renderTest(c, card) { const t = testView(c); card.className = 'card k-test' + (t.mid ? ' mid' : ''); card.innerHTML = t.html; fit([card]); }
+const relock = t => list.forEach((c, i) => { if (c.type === 'task' && c.topic === t) refreshTask(cardEl(i), c, TS(uid, c.id)); });
+function tStart(c, card, re) {
+  const k = xkey(c), first = firstRun(c);
+  if (re ? !first || first.sc == null : first) return renderTest(c, card);
+  if (!re && topicTasks(c.topic).some(t => !TS(uid, t.id).done)) return renderTest(c, card);
+  const run = { sel: pickSel(c.topic, re ? first.sel : []), a: [], ok: [], k: 0, sc: null };
+  if (!run.sel.length) return;
+  if (re) rets[k] = { ...run, re: 1 }; else { S.x[k] = run; save(); }
+  tpick = null; renderTest(c, card); relock(c.topic); card.scrollTop = 0;
+}
+/* jedna próba: odpowiedź zapisuje się od razu, a 1. podejście od razu trafia do localStorage */
+function tAnswer(c, card, val) {
+  const run = runOf(c); if (!run || run.k >= run.sel.length || run.a.length > run.k) return;
+  const v = V[run.sel[run.k]], ok = v.opts ? val === v.ans : near(parseFloat(String(val).replace(',', '.')), v.ans, v.tol);
+  run.a.push(val); run.ok.push(ok ? 1 : 0);
+  if (run.a.length >= run.sel.length) run.sc = run.ok.reduce((s, x) => s + x, 0);
+  if (!run.re) save();
+  tpick = null; renderTest(c, card); buzz(ok ? 25 : [30, 40, 30]);
+  if (!ok) shake($('.miss', card));
+  if (run.sc != null) relock(c.topic);
+}
+function tNext(c, card) {
+  const run = runOf(c); if (!run || run.a.length <= run.k) return;
+  run.k++; if (!run.re) save();
+  renderTest(c, card); card.scrollTop = 0;
+}
+function tPick(c, card, j) {
+  const run = runOf(c); if (!run || run.k >= run.sel.length || run.a.length > run.k) return;
+  tpick = { k: xkey(c) + ':' + run.k, j };
+  $$('.opt', card).forEach((b, q) => { b.classList.toggle('pick', q === j); b.setAttribute('aria-pressed', String(q === j)); });
+  const ok = $('[data-a=tok]', card); if (ok) ok.disabled = false;
+}
+/* klawiatura w Sprawdzianie: cyfry otwierają wynik, A–D wybiera, Enter sprawdza albo idzie dalej */
+function testKey(c, card, e) {
+  const run = runOf(c);
+  if (e.key === 'Escape') { location.hash = 'start'; return; }
+  if (!run || run.k >= run.sel.length || (e.key === 'Enter' && e.target.closest && e.target.closest('button'))) return;
+  const v = V[run.sel[run.k]], done = run.a.length > run.k;
+  if (done) { if (e.key === 'Enter') { e.preventDefault(); tNext(c, card); } return; }
+  if (!v.opts && /^\d$/.test(e.key)) { tNum(c, card); key(e.key); }
+  else if (v.opts && /^[a-d1-4]$/i.test(e.key)) { const j = /\d/.test(e.key) ? +e.key - 1 : 'abcd'.indexOf(e.key.toLowerCase()); if (j < v.opts.length) tPick(c, card, j); }
+  else if (v.opts && e.key === 'Enter' && tpick && tpick.k === xkey(c) + ':' + run.k) { e.preventDefault(); tAnswer(c, card, tpick.j); }
+}
+function tNum(c, card) {
+  const run = runOf(c); if (!run || run.k >= run.sel.length || run.a.length > run.k) return;
+  openSheet(c, card, { k: run.k, n: run.sel.length, unit: V[run.sel[run.k]].unit });
+}
+
+/* klawiatura numeryczna; t = pytanie ze Sprawdzianu (jedna próba, bez podpowiedzi „miss”) */
+function openSheet(c, card, t) {
+  if (!t && TS(uid, c.id).done) return;
+  sh = { c, card, v: '', t };
+  $('#shT').innerHTML = t ? `Sprawdzian, pytanie ${t.k + 1}/${t.n}` : c.title; $('#shU').innerHTML = t ? t.unit : c.unit; $('#shFb').textContent = ''; shV();
   const el = $('#sheet'); el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
 }
 function closeSheet() { if (!sh) return; sh = null; const el = $('#sheet'); el.classList.remove('on'); setTimeout(() => { if (!sh) el.hidden = true; }, 220); }
@@ -377,9 +521,11 @@ function key(k) {
   $('#shFb').textContent = ''; shV();
 }
 function checkNum() {
-  const { c, card } = sh, st = TS(uid, c.id);
+  const { c, card, t } = sh;
   const x = parseFloat(sh.v.replace(',', '.'));
   if (!isFinite(x)) { $('#shFb').textContent = 'Najpierw wpisz liczbę.'; shake($('.sh-disp')); return; }
+  if (t) { const v = sh.v; closeSheet(); tAnswer(c, card, v); return; }
+  const st = TS(uid, c.id);
   if (near(x, c.ans, c.tol)) { closeSheet(); solve(c, card); return; }
   st.last = sh.v;
   const m = (c.miss || []).find(q => near(x, q[0])), msg = m ? m[1] : pick(WRONG);
@@ -508,10 +654,11 @@ function setCur(i) {
   const prevSim = sims[cur]; if (prevSim && i !== cur) prevSim.stop();
   cur = i;
   $('#bProg').style.width = `${(i + 1) / list.length * 100}%`;
-  S.last = { u: uid, i }; save();
   const c = list[i];
+  S.last = { u: uid, i, id: c.id }; save();
   if (c.type === 'sim' && sims[i]) sims[i].play();
   if (c.type === 'swipe') tease(cardEl(i));
+  if (c.type === 'test') renderTest(c, cardEl(i));
   if (c.type === 'end') cardEl(i).innerHTML = endHTML();
   if (sh && sh.card !== cardEl(i)) closeSheet();
 }
@@ -521,9 +668,17 @@ function openUnit(id, key) {
   U = F7.units[id]; uid = id; const m = meta(id);
   document.documentElement.style.setProperty('--u', m.c);
   $('#bName').textContent = m.name; $('#sName').textContent = m.name;
-  list = [{ type: 'cover', id: 'start' }, ...U.cards, { type: 'end', id: 'koniec' }];
+  V = {}; (U.variants || []).forEach(v => { V[v.of] = v; });
+  /* karta Sprawdzianu zamyka każdy temat, który ma warianty zadań */
+  list = [{ type: 'cover', id: 'start' }];
+  U.cards.forEach((c, j) => {
+    list.push(c);
+    const nx = U.cards[j + 1];
+    if ((!nx || nx.topic !== c.topic) && topicTasks(c.topic).some(t => V[t.id])) list.push({ type: 'test', id: 'sprawdzian-' + String(c.topic).toLowerCase(), topic: c.topic });
+  });
+  list.push({ type: 'end', id: 'koniec' });
   const f = feed();
-  Object.values(sims).forEach(s => s && s.stop && s.stop()); sims = {}; reps = {};
+  Object.values(sims).forEach(s => s && s.stop && s.stop()); sims = {}; reps = {}; rets = {}; tpick = null;
   f.innerHTML = list.map((c, i) => CARD[c.type](c, i)).join('');
   list.forEach((c, i) => {
     if (c.type === 'sim') sims[i] = mountSim(cardEl(i), c);
@@ -534,7 +689,11 @@ function openUnit(id, key) {
   $$('.card', f).forEach(el => io.observe(el));
   let start = 0;
   if (key) { const k = list.findIndex(c => String(c.id).toLowerCase() === key); if (k >= 0) start = k; }
-  else if (S.last && S.last.u === id) start = clamp(S.last.i, 0, list.length - 1);
+  else if (S.last && S.last.u === id) {
+    /* nowy zapis pamięta id karty; stary tylko indeks w feedzie bez kart Sprawdzianu */
+    const old = list.filter(c => c.type !== 'test'), k = S.last.id != null ? list.findIndex(c => c.id === S.last.id) : list.indexOf(old[clamp(+S.last.i || 0, 0, old.length - 1)]);
+    start = k >= 0 ? k : clamp(+S.last.i || 0, 0, list.length - 1);
+  }
   $('#home').hidden = true; $('#unit').hidden = false; closeSheet(); bar(); fitAll();
   cur = -1;
   requestAnimationFrame(() => { f.scrollTop = start * f.clientHeight; setCur(start); f.focus({ preventScroll: true }); });
@@ -561,7 +720,7 @@ function bind() {
     const s = e.target.closest('.story');
     if (s) { if (F7.units[s.dataset.u]) location.hash = s.dataset.u; else toast(`${meta(s.dataset.u).name}: ten dział jest jeszcze w produkcji.`); return; }
     if (e.target.closest('#hGo')) { location.hash = $('#hGo').dataset.u; return; }
-    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka bez ściemy: ${T.pts}/${T.max} pkt, samodzielnie ${T.own}/${T.n} zadań, ranga „${rank(T.rp)}”. Pobijesz?`, ''); }
+    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka bez ściemy: ${T.pts}/${T.max} pkt, samodzielnie ${T.own}/${T.n} zadań${xsTxt(T)}, ranga „${rank(T.rp)}”. Pobijesz?`, ''); }
   });
   feed().addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -577,10 +736,18 @@ function bind() {
       case 'down': go(i + 1); break;
       case 'home': location.hash = 'start'; break;
       case 'go-unit': location.hash = b.dataset.u; break;
-      case 'share-unit': { const s = stats(uid); share(`Fizyka bez ściemy, ${meta(uid).name}: ${s.pts}/${s.max} pkt, samodzielnie ${s.own}/${s.n} zadań. Ranga „${rank(s.rp)}”. Pobijesz?`, uid); break; }
+      case 'share-unit': { const s = stats(uid); share(`Fizyka bez ściemy, ${meta(uid).name}: ${s.pts}/${s.max} pkt, samodzielnie ${s.own}/${s.n} zadań${xsTxt(s)}. Ranga „${rank(s.rp)}”. Pobijesz?`, uid); break; }
+      case 'tstart': tStart(c, card, false); break;
+      case 'tre': tStart(c, card, true); break;
+      case 'topt': tPick(c, card, +b.dataset.o); break;
+      case 'tok': if (tpick) tAnswer(c, card, tpick.j); break;
+      case 'tnum': tNum(c, card); break;
+      case 'tnext': tNext(c, card); break;
+      case 'tgo': go(+b.dataset.g); break;
+      case 'tshare': { const r = firstRun(c); if (r && r.sc != null) share(`Sprawdzian z fizyki, temat „${topicName(c)}”: ${r.sc}/${r.sel.length}, bez Pomocy i bez Ściągi. Dasz radę?`, cid(c)); break; }
       case 'reset':
         if (Date.now() - armedReset > 4000) { armedReset = Date.now(); $('span', b).textContent = 'Na pewno? Kliknij jeszcze raz'; return; }
-        Object.keys(S.t).concat(Object.keys(S.w)).forEach(k => { if (k.startsWith(uid + ':')) { delete S.t[k]; delete S.w[k]; } });
+        Object.keys(S.t).concat(Object.keys(S.w), Object.keys(S.x)).forEach(k => { if (k.startsWith(uid + ':')) { delete S.t[k]; delete S.w[k]; delete S.x[k]; } });
         S.streak = 0; S.last = { u: uid, i: 0 }; save(); armedReset = 0; openUnit(uid, 'start'); toast('Wyniki działu wyczyszczone. Mietek gotowy na powtórkę.');
         break;
     }
@@ -600,6 +767,7 @@ function bind() {
     if (['ArrowDown', 'PageDown', 'j'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
     else if (['ArrowUp', 'PageUp', 'k'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
     else if (c && c.type === 'swipe' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); judge(c, card, e.key === 'ArrowRight'); }
+    else if (c && c.type === 'test') testKey(c, card, e);
     else if (c && c.type === 'task' && c.kind === 'num' && /^\d$/.test(e.key)) { openSheet(c, card); key(e.key); }
     else if (c && c.type === 'task' && c.kind === 'mc' && /^[a-d1-4]$/i.test(e.key)) { const j = /\d/.test(e.key) ? +e.key - 1 : 'abcd'.indexOf(e.key.toLowerCase()); if (j < c.opts.length) mc(c, card, j); }
     else if (e.key === 'Escape') location.hash = 'start';

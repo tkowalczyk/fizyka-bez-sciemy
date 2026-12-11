@@ -1,6 +1,6 @@
 # Fizyka bez ściemy
 
-Fizyka 7 klasy w kartach, przewijana jak TikTok. Pięć działów, 29 eksperymentów do klikania, 95 zadań z podpowiedziami i punktami, a na koniec każdego tematu rundy „prawda czy ściema” do przesuwania palcem.
+Fizyka 7 klasy w kartach, przewijana jak TikTok. Pięć działów, 29 eksperymentów do klikania, 95 zadań z podpowiedziami i punktami, a na koniec każdego tematu rundy „prawda czy ściema” do przesuwania palcem i sprawdzian bez podpowiedzi.
 
 **Zagraj:** https://tkowalczyk.github.io/fizyka-bez-sciemy/
 
@@ -29,16 +29,17 @@ i otwórz http://localhost:8765/.
 ## Jak to jest zbudowane
 
 - `index.html`: ekran główny i szkielet feedu.
-- `assets/core.js`: silnik: routing po `#hash`, feed kart, symulacje, zadania, rundy swipe, punkty.
+- `assets/core.js`: silnik: routing po `#hash`, feed kart, symulacje, zadania, rundy swipe, sprawdziany, punkty.
 - `assets/app.css`: cały wygląd.
-- `assets/units/*.js`: treść działów. Każdy plik woła `F7.unit(id, { topics, cover, cards })`. Typy kart to `law`, `sim`, `task` i `swipe`. Zadanie (`task`) ma polecenie `q`, rozwiązanie `sol` i dwa kroki Pomocy: `nudge` to darmowe naprowadzenie (jedno pytanie zakończone „?”, bez cyfr, najwyżej 140 znaków), a `hint` to pełna podpowiedź za 1 punkt. Odpowiedź to `ans` z `unit` i `miss` (`kind: 'num'`) albo `opts`, `ans` i `why` (`kind: 'mc'`).
+- `assets/units/*.js`: treść działów. Każdy plik woła `F7.unit(id, { topics, cover, cards, variants })`. Typy kart to `law`, `sim`, `task` i `swipe`. Zadanie (`task`) ma polecenie `q`, rozwiązanie `sol` i dwa kroki Pomocy: `nudge` to darmowe naprowadzenie (jedno pytanie zakończone „?”, bez cyfr, najwyżej 140 znaków), a `hint` to pełna podpowiedź za 1 punkt. Odpowiedź to `ans` z `unit` i `miss` (`kind: 'num'`) albo `opts`, `ans` i `why` (`kind: 'mc'`).
+- `variants` w pliku działu: po jednym wariancie każdego zadania do sprawdzianu na koniec tematu. `of` to id zadania źródłowego, `q` i `sol` to nowe polecenie i rozwiązanie (ta sama fizyka, inne liczby i słowa), `ans` to odpowiedź. Wariant zadania liczbowego ma `unit`, opcjonalnie `tol` i `calc: () => …`, czyli rachunek z liczb w `q`, który musi dać `ans`. Wariant zadania z wyborem ma `opts` (2–4) i indeks `ans`. Bez `nudge`, `hint`, `miss` i `why`: na sprawdzianie jest jedno podejście bez pomocy. Silnik sam dokleja kartę sprawdzianu po ostatniej karcie tematu i losuje do 5 wariantów, najpierw z zadań zrobionych ze Ściągą albo z dwoma pudłami, potem z pełną podpowiedzią. Wynik pierwszego podejścia zapisuje się osobno (`x` w localStorage) i nie zmienia punktów, serii ani rangi.
 
 ## Narzędzia
 
-- `node tools/check-unit.js <dział>` sprawdza plik działu: pola kart (w tym `nudge` w każdym zadaniu), poprawność SVG w każdym stanie symulacji, odpowiedzi i ich tolerancje, polską typografię. Kończy się kodem 1 przy błędach.
+- `node tools/check-unit.js <dział>` sprawdza plik działu: pola kart (w tym `nudge` w każdym zadaniu), poprawność SVG w każdym stanie symulacji, odpowiedzi i ich tolerancje, polską typografię. Dla `variants`: dokładnie jeden wariant na zadanie, komplet pól, `calc()` zgodne z `ans`, `ans` w zakresie `opts`, inne liczby i inne sformułowania niż w źródle (podobieństwo par słów i najdłuższy wspólny ciąg słów). Id zaczynające się od `sprawdzian-` są zarezerwowane. Kończy się kodem 1 przy błędach.
 - `node tools/render-unit.js <dział> [katalog]` rysuje wszystkie ilustracje działu do PNG (macOS: `qlmanage` + ImageMagick), żeby obejrzeć je bez przeglądarki.
 - `tools/build-images.sh` odświeża kartę do udostępniania (`assets/og.png`) i ikony. Potrzebuje lokalnego serwera na porcie 8765, Google Chrome i ImageMagick.
 
 ## Skąd treść
 
-Układ działów, lista eksperymentów i zadania (polecenia, podpowiedzi, rozwiązania) pochodzą ze [Świata fizyki](https://pmaciolek.github.io/fizyka/) autorstwa pmaciolek ([pmaciolek/pmaciolek.github.io](https://github.com/pmaciolek/pmaciolek.github.io), licencja Unlicense, czyli domena publiczna) i zostały przeredagowane. Interfejs, postacie, żarty i ilustracje są nowe.
+Układ działów, lista eksperymentów i zadania (polecenia, podpowiedzi, rozwiązania) pochodzą ze [Świata fizyki](https://pmaciolek.github.io/fizyka/) autorstwa pmaciolek ([pmaciolek/pmaciolek.github.io](https://github.com/pmaciolek/pmaciolek.github.io), licencja Unlicense, czyli domena publiczna) i zostały przeredagowane. Interfejs, postacie, żarty, ilustracje i warianty zadań do sprawdzianów są nowe.

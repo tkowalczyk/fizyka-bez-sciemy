@@ -86,7 +86,7 @@ kbd{display:inline-block;min-width:1.7em;padding:1px 6px;border:2px solid var(--
 .rep-p{display:flex;align-items:baseline;gap:6px}
 .rep-p b{font:900 40px/1 var(--disp)}
 .rep-p span{font-weight:600;color:var(--mute)}
-.rep-s{font-weight:600;font-size:15px}
+.rep-s{display:flex;flex-wrap:wrap;column-gap:16px;font-weight:600;font-size:15px}
 .rep-s b{font-weight:800;font-variant-numeric:tabular-nums}
 .rb-row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
 .rb-row i{height:14px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,var(--c,var(--y)) var(--w),#fff 0)}
@@ -287,6 +287,56 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
 .sb:active .ic{transform:scale(.92)}
 .sb:disabled{opacity:.3}
 .sw-n{font:800 18px var(--disp);color:#ffffffa0;font-variant-numeric:tabular-nums}
+
+/* ---------- Sprawdzian: karta na koniec tematu, bez Pomocy i Ściągi ---------- */
+.k-test{background:var(--paper)}
+.k-test.mid{display:flex;flex-direction:column}
+.k-test.mid>*{flex-shrink:0}
+.k-test.mid>:first-child{margin-top:auto}
+.k-test.mid>:last-child{margin-bottom:auto}
+.t-in{display:grid;gap:12px}
+.t-in h2{font-size:clamp(36px,10vw,48px)}
+.t-in .re{padding:10px 12px;border-radius:14px}
+.t-fig{margin:0;height:clamp(104px,20vh,150px)}
+.t-big{font:800 23px/1.15 var(--disp)}
+.t-rules{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-weight:600;font-size:15px}
+.t-rules li{display:flex;gap:8px;align-items:center}
+.t-rules li::before{content:"";flex:none;width:10px;height:10px;border:2px solid var(--ink);border-radius:50%;background:var(--u)}
+.tq{display:grid;gap:8px;padding:12px 14px 14px;border:2.5px solid var(--ink);border-radius:18px;background-color:#fff;background-image:linear-gradient(90deg,#0000 calc(100% - 1px),#1111110c 0),linear-gradient(#0000 calc(100% - 1px),#1111110c 0);background-size:20px 20px;box-shadow:var(--sh)}
+.tq h2{font-size:clamp(26px,7.4vw,32px)}
+.tq .th{align-items:center}
+.tn{flex:none;padding:2px 10px;border-radius:10px;background:var(--ink);color:#fff;font:800 19px/1.25 var(--disp);font-variant-numeric:tabular-nums}
+.tdots{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.tdots li{flex:1;height:10px;border:2px solid var(--ink);border-radius:5px;background:#fff}
+.tdots .ok{background:var(--u)}
+.tdots .bad{background:var(--red)}
+.tdots .cur{background:var(--ink)}
+.t-tag{justify-self:start;padding:1px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--u);font-weight:800;font-size:14px}
+.opt.pick{background:var(--ink);color:#fff;box-shadow:none;transform:translate(3px,3px)}
+.opt.pick i{background:var(--u);color:var(--ink)}
+.t-b{display:grid}
+.t-b:empty{display:none}
+.t-sc{font-variant-numeric:tabular-nums}
+.t-note{font-weight:600;font-size:15px}
+.t-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.t-row{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:5px 12px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;text-align:left;font-weight:700;font-size:15px}
+.t-row .ic{width:16px;height:16px;padding:3px;box-sizing:content-box;border:2px solid var(--ink);border-radius:50%;background:var(--u);stroke-width:3.4}
+.t-row.bad .ic{background:var(--red);color:#fff}
+.t-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlock .ans{display:none}
+.k-test.fit1{gap:6px}
+.fit1 .t-fig{display:none}
+.fit1 .t-in{gap:8px}
+.fit1 .t-in h2{font-size:32px}
+.fit1 .tq{gap:6px;padding:8px 10px 10px}
+.fit1 .tq .who{display:none}
+.fit1 .tq h2{font-size:22px}
+.k-test.fit2 .tdots li{height:7px}
+.k-test.fit2 .btn{min-height:42px;padding:6px 14px}
+.k-test.fit2 .t-row{min-height:34px;padding:3px 10px}
+.k-test.fit2 .numf{min-height:50px;padding:4px 14px}
+.k-test.fit3 .t-rules{gap:2px;font-size:14px}
+.k-test.fit3 .tq .q{font-size:14px}
 
 .k-end{background:var(--u)}
 /* środek, gdy się mieści; od góry i przewijalnie, gdy nie (align-content:center ucinał górę) */

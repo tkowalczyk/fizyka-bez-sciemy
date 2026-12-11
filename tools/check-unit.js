@@ -52,7 +52,7 @@ const swTopics = new Set();
   const w = `${c.id || '#' + i}`;
   if (!/^[a-z0-9-]+$/i.test(c.id || '')) E(w, 'id must be ASCII letters, digits, hyphens');
   const lc = String(c.id).toLowerCase();
-  if (seen.has(lc) || ['start', 'koniec'].includes(lc)) E(w, 'duplicate or reserved id'); seen.add(lc);
+  if (seen.has(lc) || ['start', 'koniec'].includes(lc) || lc.startsWith('sprawdzian-')) E(w, 'duplicate or reserved id (sprawdzian-* belongs to the Sprawdzian cards)'); seen.add(lc);
   if (!U.topics || !U.topics[c.topic]) E(w, `topic "${c.topic}" not in topics`);
   if (c.topic !== lastTopic && c.type !== 'law') W(w, 'a new topic should open with its law card');
   lastTopic = c.topic;
@@ -130,6 +130,53 @@ const swTopics = new Set();
   } else E(w, `unknown type ${c.type}`);
 });
 Object.keys(U.topics || {}).forEach(t => { if (!swTopics.has(t)) W('unit', `topic ${t} has no swipe round`); });
+
+/* Sprawdzian: dokładnie jeden wariant na zadanie, ta sama fizyka, inne liczby i inne słowa niż w źródle */
+const plain = s => String(s == null ? '' : s).replace(/<[^>]+>/g, ' ');
+const words = s => plain(s).toLowerCase().match(/\p{L}+/gu) || [];
+const bigrams = s => { const w = words(s), g = new Set(); for (let i = 1; i < w.length; i++) g.add(w[i - 1] + ' ' + w[i]); return g; };
+const dice = (a, b) => { const A = bigrams(a), B = bigrams(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return 2 * n / (A.size + B.size); };
+const runLen = (a, b) => { const A = words(a), B = words(b), row = new Array(B.length + 1).fill(0); let best = 0; for (let i = 1; i <= A.length; i++) { let dg = 0; for (let j = 1; j <= B.length; j++) { const t = row[j]; row[j] = A[i - 1] === B[j - 1] ? dg + 1 : 0; best = Math.max(best, row[j]); dg = t; } } return best; };
+const nums = s => (plain(s).match(/\d+(?:[  ]\d{3})*(?:,\d+)?/g) || []).map(x => x.replace(/[  ]/g, '')).sort().join('|');
+const same = (a, b) => words(a).join(' ') === words(b).join(' ');
+const tasks = (U.cards || []).filter(c => c.type === 'task'), byId = new Map(tasks.map(c => [c.id, c])), nv = new Map();
+const VKEYS = ['of', 'q', 'sol', 'ans', 'unit', 'tol', 'calc', 'opts'];
+let vn = 0;
+if (!Array.isArray(U.variants)) E('variants', 'variants list missing (one Sprawdzian variant per task)');
+else U.variants.forEach((v, j) => {
+  const w = `variant ${(v && v.of) || '#' + j}`;
+  const c = v && byId.get(v.of);
+  if (!c) return E(w, `of "${v && v.of}" is not a task id in this unit`);
+  vn++; nv.set(c.id, (nv.get(c.id) || 0) + 1);
+  Object.keys(v).filter(k => !VKEYS.includes(k)).forEach(k => E(w, `unknown field "${k}"`));
+  checkText(w + ' q', v.q); checkText(w + ' sol', v.sol);
+  if (str(v.q)) {
+    if (same(v.q, c.q)) E(w, 'q is the source wording');
+    const d = dice(v.q, c.q), r = runLen(v.q, c.q);
+    if (d >= .4 || r >= 7) E(w, `q reuses the source wording (bigram overlap ${d.toFixed(2)}, ${r} words in a row)`);
+    else if (d >= .25 || r >= 5) W(w, `q is close to the source wording (bigram overlap ${d.toFixed(2)}, ${r} words in a row)`);
+    if (nums(v.q) && nums(v.q) === nums(c.q)) E(w, 'q uses the same numbers as the source');
+    if (plain(v.q).length > 260) W(w, `q is ${plain(v.q).length} chars; over 260 may not fit at 375×667`);
+  }
+  if (str(v.sol) && plain(v.sol).length > 280) W(w, `sol is ${plain(v.sol).length} chars; over 280 may not fit at 375×667`);
+  if (str(v.sol) && !/<b>[^<]+<\/b>/.test(v.sol)) W(w, 'sol has no <b>result</b>');
+  if (c.kind === 'num') {
+    if (v.opts != null) E(w, 'source is num: no opts');
+    if (!Number.isFinite(v.ans)) E(w, 'ans must be a number');
+    if (typeof v.unit !== 'string') E(w, 'unit missing (use "" for none)');
+    if (v.tol != null && !(Number.isFinite(v.tol) && v.tol >= 0)) E(w, 'tol must be a number >= 0');
+    if (typeof v.calc !== 'function') E(w, 'calc missing: () => arithmetic from the numbers in q');
+    else { const x = call(w, v.calc); if (!Number.isFinite(x)) E(w, `calc() returned ${x}`); else if (!near(x, v.ans, Number.isFinite(v.tol) && v.tol >= 0 ? v.tol : null)) E(w, `calc() = ${+x.toPrecision(10)} but ans = ${v.ans}`); }
+    if (v.ans === c.ans && v.unit === c.unit) W(w, 'same answer as the source task');
+  } else {
+    if (v.calc != null || v.unit != null || v.tol != null) E(w, 'source is mc: no calc/unit/tol');
+    if (!Array.isArray(v.opts) || v.opts.length < 2 || v.opts.length > 4) return E(w, 'mc variant needs 2-4 opts');
+    if (!Number.isInteger(v.ans) || v.ans < 0 || v.ans >= v.opts.length) E(w, 'mc ans index out of range');
+    v.opts.forEach((o, k) => { checkText(`${w} opt ${k}`, o); if (str(o) && (c.opts || []).some(x => same(o, x))) E(w, `opt ${'ABCD'[k]} copies a source option`); });
+    if (v.ans === c.ans) W(w, `right option is ${'ABCD'[v.ans]}, same position as in the source`);
+  }
+});
+tasks.forEach(c => { const n = nv.get(c.id) || 0; if (n !== 1) E(c.id, `has ${n} Sprawdzian variants, needs exactly 1`); });
 Object.entries(svgIds).forEach(([k, s]) => {
   if (['hhb', 'cvb'].includes(k) && id !== 'ruch') E('svg ids', `id "${k}" is taken by the home page or unit 1`);
   if (s.size > 1) W('svg ids', `id "${k}" used on several cards: ${[...s].join(', ')}`);
@@ -137,7 +184,7 @@ Object.entries(svgIds).forEach(([k, s]) => {
 if (wantSims && sims !== +wantSims) E('unit', `expected ${wantSims} sims, found ${sims}`);
 if (wantTasks && num + mc !== +wantTasks) E('unit', `expected ${wantTasks} tasks, found ${num + mc}`);
 
-console.log(`${id}: ${(U.cards || []).length} cards, ${sims} sims, ${num + mc} tasks (${num} num, ${mc} mc), ${sw} swipe items, max ${(num + mc) * 3 + sw} pts`);
+console.log(`${id}: ${(U.cards || []).length} cards, ${sims} sims, ${num + mc} tasks (${num} num, ${mc} mc), ${vn} variants, ${sw} swipe items, max ${(num + mc) * 3 + sw} pts`);
 warns.forEach(m => console.log('WARN ', m));
 errs.forEach(m => console.log('ERROR', m));
 console.log(errs.length ? `FAIL (${errs.length} errors)` : 'OK');
