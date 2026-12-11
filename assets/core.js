@@ -102,7 +102,8 @@ const I = {
   note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
   share: '<path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12M7 8l5-5 5 5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M4 12.5l5 5L20 6.5"/>',
-  play: '<path d="M7 4l13 8-13 8z"/>', down: '<path d="M6 9l6 6 6-6"/>', redo: '<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>'
+  play: '<path d="M7 4l13 8-13 8z"/>', down: '<path d="M6 9l6 6 6-6"/>', redo: '<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const pipSvg = cls => `<svg class="pip ${cls}" viewBox="-12 -12 24 24" aria-hidden="true">${mark(10, 0, 0, cls === 'on')}</svg>`;
@@ -116,6 +117,7 @@ const SW_OK = ['Dobrze.', 'Tak jest.', 'Zgadza się.', 'Czysto.'];
 const SW_BAD = ['Pudło.', 'Nabrało cię? Spoko, każdego kiedyś nabierze.', 'Nie tym razem.'];
 const RANKS = [[0, 'Turysta w labie'], [10, 'Stażysta od zderzeń'], [30, 'Ogarnia wzory'], [50, 'Postrach kartkówek'], [75, 'Szef labu się boi'], [95, 'Final boss fizyki']];
 const rank = p => RANKS.filter(r => p >= r[0]).pop()[1];
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 
 /* ========== stan (localStorage, z try/catch) ========== */
 const KEY = 'fizyka-bez-sciemy-v1';
@@ -123,23 +125,33 @@ let S = { t: {}, w: {}, streak: 0, best: 0, last: null };
 function load(d) {
   try { d = d || JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
   if (d && typeof d === 'object' && d.t) S = { t: {}, w: {}, streak: 0, best: 0, last: null, ...d };
+  if (!S.w || typeof S.w !== 'object') S.w = {};
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* bez pamięci też działa */ } };
-const TS = (u, id) => S.t[u + ':' + id] || (S.t[u + ':' + id] = { w: 0, h: 0, s: 0, done: 0, sol: 0, bad: [], last: '' });
+/* sol: 1 = Ściąga, 2 = dwa pudła w zadaniu z wyborem; w obu razach 0 pkt i rozwiązanie na wierzchu */
+function TS(u, id) {
+  const k = u + ':' + id, t = S.t[k] && typeof S.t[k] === 'object' ? S.t[k] : (S.t[k] = {});
+  ['w', 'h', 's', 'done', 'sol'].forEach(f => { t[f] = +t[f] || 0; });
+  if (!Array.isArray(t.bad)) t.bad = [];
+  if (t.last == null) t.last = '';
+  return t;
+}
+/* samodzielnie = zaliczone bez Pomocy i bez Ściągi; tylko takie punkty (plus pierwsze podejście w rundach) liczą się do rangi */
+const solo = s => !!(s && s.done && !s.sol && !s.h);
 function stats(id) {
   const U = F7.units[id]; if (!U) return null;
-  let pts = 0, max = 0, done = 0, n = 0; const top = {};
+  let pts = 0, max = 0, done = 0, n = 0, own = 0, hp = 0; const top = {};
   U.cards.forEach(c => {
     const T = top[c.topic] || (top[c.topic] = { pts: 0, max: 0 });
-    if (c.type === 'task') { n++; max += 3; T.max += 3; const s = S.t[id + ':' + c.id]; if (s && s.done) { done++; pts += s.s; T.pts += s.s; } }
-    if (c.type === 'swipe') c.items.forEach(it => { max++; T.max++; const v = S.w[id + ':' + it.id]; if (v != null) { pts += v; T.pts += v; } });
+    if (c.type === 'task') { n++; max += 3; T.max += 3; const s = S.t[id + ':' + c.id]; if (s && s.done) { const v = +s.s || 0; done++; pts += v; T.pts += v; if (solo(s)) { own++; hp += v; } } }
+    if (c.type === 'swipe') c.items.forEach(it => { max++; T.max++; const v = S.w[id + ':' + it.id]; if (v != null) { pts += +v || 0; T.pts += +v || 0; hp += +v || 0; } });
   });
-  return { pts, max, done, n, top };
+  return { pts, max, done, n, top, own, hp, rp: pct(hp, max) };
 }
 function totals() {
-  let pts = 0, max = 0;
-  F7.META.forEach(m => { const s = stats(m.id); if (s) { pts += s.pts; max += s.max; } });
-  return { pts, max, p: max ? Math.round(pts / max * 100) : 0 };
+  let pts = 0, max = 0, own = 0, n = 0, hp = 0;
+  F7.META.forEach(m => { const s = stats(m.id); if (s) { pts += s.pts; max += s.max; own += s.own; n += s.n; hp += s.hp; } });
+  return { pts, max, own, n, p: pct(pts, max), rp: pct(hp, max) };
 }
 
 /* ========== drobiazgi UI ========== */
@@ -154,6 +166,8 @@ async function share(text, hash) {
   try { await navigator.clipboard.writeText(full); toast('Skopiowane. Wklej ziomkowi na priv.'); }
   catch (e) { $('#copyX').value = full; $('#copy').hidden = false; $('#copyX').select(); }
 }
+
+const soloHTML = s => `<div class="rep-s">Samodzielnie: <b>${s.own}/${s.n}</b> zadań</div>`;
 
 /* ========== ekran główny ========== */
 function renderHome() {
@@ -181,7 +195,7 @@ function renderHome() {
   $('#hGo').innerHTML = `${ic('play', 'fill')}<span>${last ? 'Graj dalej' : 'Zaczynamy'}<small>Dział ${m.n} · ${m.name}</small></span>`;
   $('#hGo').dataset.u = m.id;
   const bars = F7.META.map(mm => { const s = stats(mm.id); return s ? `<div class="rb-row"><span>${mm.short}</span><i style="--w:${s.pts / s.max * 100}%;--c:${mm.c}"></i><b>${s.pts}/${s.max}</b></div>` : ''; }).join('');
-  $('#hRep').innerHTML = `<div class="rep-card"><div class="rep-h"><span>Raport z testu</span><span>@mietek.m7</span></div><div class="rep-r">${rank(T.p)}</div><div class="rep-p"><b>${T.pts}</b><span>/ ${T.max} pkt</span></div>${bars}<div class="rep-f">Najdłuższa seria: ${S.best} · ${T.p}% zaliczone</div></div><button type="button" class="btn" id="hShare">${ic('share')}Wyzwij ziomka</button>`;
+  $('#hRep').innerHTML = `<div class="rep-card"><div class="rep-h"><span>Raport z testu</span><span>@mietek.m7</span></div><div class="rep-r">${rank(T.rp)}</div><div class="rep-p"><b>${T.pts}</b><span>/ ${T.max} pkt</span></div>${soloHTML(T)}${bars}<div class="rep-f">Najdłuższa seria: ${S.best} · ${T.p}% zaliczone</div></div><button type="button" class="btn" id="hShare">${ic('share')}Wyzwij ziomka</button>`;
 }
 
 /* ========== feed działu ========== */
@@ -218,24 +232,28 @@ const CARD = {
     const st = TS(uid, c.id);
     return `<section class="card k-task${st.done ? ' done' : ''}" id="${cid(c)}" data-i="${i}">
       <div class="fig"><svg class="st" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${c.fig ? c.fig() : ''}</svg>
-        <div class="rail"><button type="button" class="rb" data-a="hint">${ic('bulb')}<span>Pomoc</span></button><button type="button" class="rb" data-a="sol">${ic('note')}<span>Ściąga</span></button><button type="button" class="rb" data-a="dare">${ic('share')}<span>Wyzwij</span></button></div>
+        <div class="rail"><button type="button" class="rb" data-a="hint">${ic('bulb')}<span>Pomoc</span></button><button type="button" class="rb${locked(st) ? ' lock' : ''}" data-a="sol"${locked(st) ? ' aria-disabled="true"' : ''}>${ic('note')}${ic('lock', 'lk')}<span>Ściąga</span></button><button type="button" class="rb" data-a="dare">${ic('share')}<span>Wyzwij</span></button></div>
         <div class="stampw">${st.done ? stampHTML(st, false) : ''}</div>
-        <div class="cap">${who(c)}<div class="th"><h2>${c.title}</h2><span class="pips" aria-label="Punkty do zdobycia">${pips(st)}</span></div><p class="q">${nb(c.q)}</p></div></div>
+        <div class="cap">${who(c)}<div class="th"><h2>${c.title}</h2><span class="pips" aria-label="Punkty do zdobycia">${pips(c, st)}</span></div><p class="q">${nb(c.q)}</p></div></div>
       <div class="ans">${ansHTML(c, st)}</div><div class="fb" aria-live="polite">${fbHTML(c, st, '')}</div></section>`;
   },
   swipe(c, i) {
-    return `<section class="card k-swipe" id="${cid(c)}" data-i="${i}"><div class="cap">${who(c)}<h2>${c.title || 'Prawda czy ściema?'}</h2><p class="cl">Przeciągnij kartę: prawda w prawo, ściema w lewo.</p></div>
+    return `<section class="card k-swipe" id="${cid(c)}" data-i="${i}"><div class="cap">${who(c)}<h2>${c.title || 'Prawda czy ściema?'}</h2><p class="cl">Przeciągnij kartę: prawda w prawo, ściema w lewo.</p><p class="sw-tag" hidden>${nb('Powtórka, punkty się nie zmieniają')}</p></div>
       <div class="deck">${deckHTML(c)}</div><div class="sw-res" aria-live="polite"></div>
       <div class="sw-b"><button type="button" class="sb no" data-a="no">${ic('x')}<span>Ściema</span></button><span class="sw-n"></span><button type="button" class="sb yes" data-a="yes">${ic('check')}<span>Prawda</span></button></div></section>`;
   },
   end(c, i) { return `<section class="card k-end" id="${uid}-koniec" data-i="${i}">${endHTML()}</section>`; }
 };
 
-function pips(st) {
-  const k = st.done ? st.s : Math.max(1, 3 - st.w - (st.h ? 1 : 0));
+/* ile punktów da dobra odpowiedź teraz; wybór: 1. strzał 3 (z Pomocą 2), 2. strzał 1, po dwóch pudłach 0 */
+const worth = (c, st) => c.kind === 'mc' ? (st.bad.length ? (st.bad.length > 1 ? 0 : 1) : st.h ? 2 : 3) : Math.max(1, 3 - st.w - (st.h ? 1 : 0));
+/* Ściąga otwiera się dopiero po własnej próbie (błędny wynik albo pudło) i Pomocy */
+const locked = st => !st.done && !(st.w > 0 && st.h);
+function pips(c, st) {
+  const k = st.done ? st.s : worth(c, st);
   return [0, 1, 2].map(j => pipSvg(j < k ? (st.done ? 'on' : 'open') : 'lost')).join('');
 }
-const stampHTML = (st, anim) => `<div class="stamp${st.sol ? ' gray' : ''}${anim ? ' anim' : ''}">${st.sol ? 'Ściąga' : 'Zaliczone'}<small>+${st.s} pkt</small></div>`;
+const stampHTML = (st, anim) => `<div class="stamp${st.sol ? ' gray' : ''}${anim ? ' anim' : ''}">${st.sol === 2 ? 'Dwa pudła' : st.sol ? 'Ściąga' : 'Zaliczone'}<small>+${st.s} pkt</small></div>`;
 function ansHTML(c, st) {
   if (c.kind === 'mc') return `<div class="opts">${c.opts.map((o, j) => `<button type="button" class="opt${st.bad.includes(j) ? ' bad' : ''}${st.done && j === c.ans ? ' good' : ''}" data-a="opt" data-o="${j}"${st.done || st.bad.includes(j) ? ' disabled' : ''}><i>${'ABCD'[j]}</i><span>${nb(o)}</span></button>`).join('')}</div>`;
   return st.done ? `<div class="numf ok"><b>${fmt(c.ans, 3)}</b><span>${c.unit}</span></div>`
@@ -248,19 +266,22 @@ function fbHTML(c, st, extra) {
 function refreshTask(card, c, st, extra = '') {
   card.classList.toggle('done', !!st.done);
   $('.ans', card).innerHTML = ansHTML(c, st);
-  $('.pips', card).innerHTML = pips(st);
+  $('.pips', card).innerHTML = pips(c, st);
   $('.fb', card).innerHTML = fbHTML(c, st, extra);
+  const sb = $('.rb[data-a=sol]', card), lk = locked(st);
+  sb.classList.toggle('lock', lk); if (lk) sb.setAttribute('aria-disabled', 'true'); else sb.removeAttribute('aria-disabled');
 }
 const near = (x, v, tol) => Math.abs(x - v) <= (tol != null ? tol : Math.max(Math.abs(v) * .01, 1e-6));
 
-function solve(c, card, bySol) {
+/* sol: 0 = własny wynik, 1 = Ściąga, 2 = dwa pudła; extra idzie nad rozwiązanie */
+function solve(c, card, sol = 0, extra = '') {
   const st = TS(uid, c.id); if (st.done) return;
-  st.done = 1; st.sol = bySol ? 1 : 0; st.s = bySol ? 0 : Math.max(1, 3 - st.w - (st.h ? 1 : 0));
+  st.s = sol ? 0 : worth(c, st); st.done = 1; st.sol = sol;
   if (st.s === 3) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
   save();
   $('.stampw', card).innerHTML = stampHTML(st, true);
-  const re = bySol ? '' : `<p class="re">${pick(st.s === 3 ? YAY3 : st.s === 2 ? YAY2 : YAY1)}${S.streak >= 3 ? ` <b>Seria: ${S.streak}.</b>` : ''}</p>`;
-  refreshTask(card, c, st, re); bar(); buzz(st.s ? 25 : 0);
+  const re = sol ? extra : `<p class="re">${pick(st.s === 3 ? YAY3 : st.s === 2 ? YAY2 : YAY1)}${S.streak >= 3 ? ` <b>Seria: ${S.streak}.</b>` : ''}</p>`;
+  refreshTask(card, c, st, re); bar(); buzz(st.s ? 25 : sol === 2 ? [30, 40, 30] : 0);
 }
 function wrong(c, card, msg) {
   const st = TS(uid, c.id); st.w++; S.streak = 0; save();
@@ -269,26 +290,36 @@ function wrong(c, card, msg) {
 }
 function mc(c, card, j) {
   const st = TS(uid, c.id); if (st.done || st.bad.includes(j)) return;
-  if (j === c.ans) return solve(c, card);
+  if (j === c.ans) return solve(c, card, st.bad.length > 1 ? 2 : 0);
+  const why = (c.why && c.why[j]) || pick(WRONG);
   st.bad.push(j);
-  wrong(c, card, (c.why && c.why[j]) || pick(WRONG));
+  if (st.bad.length === 1) return wrong(c, card, `${why} <b>Ostatni strzał, za 1 pkt.</b>`);
+  st.w++; solve(c, card, 2, `<div class="miss">${nb(why)}</div>`);
 }
 function hint(c, card) {
   const st = TS(uid, c.id);
   if (st.done) { $('.fb', card).insertAdjacentHTML('afterbegin', `<div class="hint"><b>Pomoc.</b> ${nb(c.hint)}</div>`); return; }
-  if (!st.h) { st.h = 1; save(); toast('Pomoc kosztuje 1 punkt. Warto, jak coś nie idzie.'); }
+  if (!st.h) {
+    const was = worth(c, st); st.h = 1; save();
+    toast(worth(c, st) < was ? 'Pomoc kosztuje 1 punkt. Warto, jak coś nie idzie.' : 'Ta Pomoc jest gratis. Punkty i tak już spadły.');
+  }
   refreshTask(card, c, st);
 }
 function solReq(c, card, b) {
   const st = TS(uid, c.id);
   if (st.done) return;
+  if (locked(st)) {
+    toast(nb(st.w ? 'Jest próba. Teraz Pomoc, a potem Ściąga.' : st.h ? 'Pomoc już jest. Teraz jedna próba, potem Ściąga.' : 'Ściąga na kłódkę. Najpierw jedna próba i Pomoc.'));
+    shake($('.ic', b)); buzz(15);
+    return;
+  }
   if (!b.classList.contains('armed')) {
     b.classList.add('armed'); $('span', b).textContent = 'Na pewno?';
     toast('Ściąga pokaże wynik, ale za to zadanie dostaniesz 0 pkt. Kliknij jeszcze raz.');
     setTimeout(() => { b.classList.remove('armed'); $('span', b).textContent = 'Ściąga'; }, 3500);
     return;
   }
-  solve(c, card, true);
+  solve(c, card, 1);
 }
 const DARE = [t => `Zadanie „${t}” z fizyki. Mietek poległ. Ty dasz radę?`, t => `Rozwiąż „${t}” bez ściągi, to pogadamy.`, t => `3 punkty za pierwszym razem w „${t}”. Stawiam, że nie dasz rady.`];
 
@@ -323,14 +354,26 @@ function checkNum() {
   wrong(c, card, msg);
 }
 
-/* prawda czy ściema */
+/* prawda czy ściema; „Jeszcze raz” to powtórka tylko w pamięci: S.w i seria zostają z pierwszego podejścia */
+let reps = {};
+const repOf = c => reps[uid + ':' + c.id];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 function deckHTML(c) {
-  const left = c.items.map((it, j) => [it, j]).filter(([it]) => S.w[uid + ':' + it.id] == null);
+  const R = repOf(c), n = c.items.length;
+  const left = R ? R.order.filter(j => R.res[j] == null).map(j => [c.items[j], j]) : c.items.map((it, j) => [it, j]).filter(([it]) => S.w[uid + ':' + it.id] == null);
   if (!left.length) {
-    const sc = c.items.reduce((a, it) => a + (S.w[uid + ':' + it.id] || 0), 0);
-    return `<div class="sc fin"><b>${sc}/${c.items.length}</b><span>${sc === c.items.length ? 'Ani jedna ściema nie przeszła.' : sc >= c.items.length - 1 ? 'Prawie bez skazy.' : 'Ściemy cię lubią. Spróbuj jeszcze raz.'}</span><button type="button" class="btn ghost" data-a="redeck">${ic('redo')}Jeszcze raz</button></div>`;
+    const sc = c.items.reduce((a, it) => a + (+S.w[uid + ':' + it.id] || 0), 0), rs = R ? Object.values(R.res).reduce((a, v) => a + v, 0) : -1;
+    return `<div class="sc fin"><b>${sc}/${n}</b><span>${sc === n ? 'Ani jedna ściema nie przeszła.' : sc >= n - 1 ? 'Prawie bez skazy.' : 'Ściemy cię lubią. Spróbuj jeszcze raz.'}</span>` +
+      (R ? `<small class="rp">${nb(`Powtórka: ${rs}/${n}. Do wyniku liczy się pierwsze podejście.`)}</small>` : '') +
+      `<button type="button" class="btn ghost" data-a="redeck">${ic('redo')}Jeszcze raz</button></div>`;
   }
   return left.reverse().map(([it, j], k) => `<div class="sc" data-j="${j}" style="--k:${left.length - 1 - k}"><p>${nb(it.t)}</p><b class="stp y">Prawda</b><b class="stp n">Ściema</b></div>`).join('');
+}
+function replay(c, card) {
+  const o = c.items.map((_, j) => j);
+  do shuffle(o); while (o.length > 1 && o.every((j, k) => j === k));
+  reps[uid + ':' + c.id] = { order: o, res: {} };
+  $('.deck', card).innerHTML = deckHTML(c); $('.sw-res', card).innerHTML = ''; swCount(c, card);
 }
 const topCard = card => { const a = $$('.deck .sc:not(.out):not(.fin)', card); return a[a.length - 1]; };
 /* dopóki ktoś nie przesunął ani jednej karty, wierzchnia sama pokazuje ruch: w prawo „Prawda”, w lewo „Ściema” */
@@ -341,17 +384,22 @@ function tease(card) {
   el.onanimationend = e => { if (e.target === el) el.classList.remove('tease'); };
 }
 function swCount(c, card) {
-  const done = c.items.filter(it => S.w[uid + ':' + it.id] != null).length;
-  $('.sw-n', card).textContent = done < c.items.length ? `${done + 1}/${c.items.length}` : `${c.items.length}/${c.items.length}`;
-  $$('.sb', card).forEach(b => { b.disabled = done >= c.items.length; });
+  const R = repOf(c), n = c.items.length, done = R ? Object.keys(R.res).length : c.items.filter(it => S.w[uid + ':' + it.id] != null).length;
+  $('.sw-n', card).textContent = done < n ? `${done + 1}/${n}` : `${n}/${n}`;
+  $$('.sb', card).forEach(b => { b.disabled = done >= n; });
+  $('.sw-tag', card).hidden = !R || done >= n;
 }
 function judge(c, card, yes) {
   const el = topCard(card); if (!el) return;
   el.classList.remove('tease');
-  const it = c.items[+el.dataset.j], ok = it.v === yes;
-  S.w[uid + ':' + it.id] = ok ? 1 : 0;
-  if (ok) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
-  save(); bar(); buzz(ok ? 20 : [30, 40, 30]);
+  const j = +el.dataset.j, it = c.items[j], ok = it.v === yes, R = repOf(c);
+  if (R) R.res[j] = ok ? 1 : 0;
+  else {
+    S.w[uid + ':' + it.id] = ok ? 1 : 0;
+    if (ok) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
+    save(); bar();
+  }
+  buzz(ok ? 20 : [30, 40, 30]);
   el.classList.add('out'); el.style.setProperty(yes ? '--sy' : '--sn', 1);
   el.style.transform = `translateX(${yes ? 130 : -130}%) rotate(${yes ? 22 : -22}deg)`;
   $('.sw-res', card).innerHTML = `<b class="${ok ? 'ok' : 'bad'}">${pick(ok ? SW_OK : SW_BAD)}</b> To ${it.v ? 'prawda' : 'ściema'}. ${nb(it.why)}`;
@@ -406,11 +454,11 @@ function mountSim(card, c) {
 }
 
 function endHTML() {
-  const s = stats(uid), m = meta(uid), p = s.max ? Math.round(s.pts / s.max * 100) : 0;
+  const s = stats(uid), m = meta(uid);
   const nx = F7.META[m.n] || null, built = nx && F7.units[nx.id];
   const tops = Object.entries(s.top).filter(([k]) => U.topics[k]).map(([k, T]) => `<div class="rb-row"><span>${U.topics[k]}</span><i style="--w:${T.max ? T.pts / T.max * 100 : 0}%;--c:${m.c}"></i><b>${T.pts}/${T.max}</b></div>`).join('');
   return `<div class="end-in"><h2>Koniec działu.<br>Mietek przeżył.</h2>
-    <div class="rep-card"><div class="rep-h"><span>Raport z testu</span><span>Dział ${m.n}</span></div><div class="rep-r">${rank(p)}</div><div class="rep-p"><b>${s.pts}</b><span>/ ${s.max} pkt</span></div>${tops}<div class="rep-f">${s.done}/${s.n} zadań · najdłuższa seria ${S.best}</div></div>
+    <div class="rep-card"><div class="rep-h"><span>Raport z testu</span><span>Dział ${m.n}</span></div><div class="rep-r">${rank(s.rp)}</div><div class="rep-p"><b>${s.pts}</b><span>/ ${s.max} pkt</span></div>${soloHTML(s)}${tops}<div class="rep-f">${s.done}/${s.n} zadań · najdłuższa seria ${S.best}</div></div>
     <div class="end-b"><button type="button" class="btn" data-a="share-unit">${ic('share')}Wyzwij ziomka</button>
     ${nx ? `<button type="button" class="btn alt" data-a="go-unit" data-u="${nx.id}"${built ? '' : ' disabled'}>Dalej: ${nx.short}${built ? '' : ' (wkrótce)'}</button>` : `<button type="button" class="btn alt" data-a="home">Wszystkie działy</button>`}
     <button type="button" class="btn ghost" data-a="reset">${ic('redo')}<span>Wyczyść wyniki działu</span></button></div></div>`;
@@ -442,7 +490,7 @@ function openUnit(id, key) {
   $('#bName').textContent = m.name; $('#sName').textContent = m.name;
   list = [{ type: 'cover', id: 'start' }, ...U.cards, { type: 'end', id: 'koniec' }];
   const f = feed();
-  Object.values(sims).forEach(s => s && s.stop && s.stop()); sims = {};
+  Object.values(sims).forEach(s => s && s.stop && s.stop()); sims = {}; reps = {};
   f.innerHTML = list.map((c, i) => CARD[c.type](c, i)).join('');
   list.forEach((c, i) => {
     if (c.type === 'sim') sims[i] = mountSim(cardEl(i), c);
@@ -477,7 +525,7 @@ function bind() {
     const s = e.target.closest('.story');
     if (s) { if (F7.units[s.dataset.u]) location.hash = s.dataset.u; else toast(`${meta(s.dataset.u).name}: ten dział jest jeszcze w produkcji.`); return; }
     if (e.target.closest('#hGo')) { location.hash = $('#hGo').dataset.u; return; }
-    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka bez ściemy: ${T.pts}/${T.max} pkt, ranga „${rank(T.p)}”. Pobijesz?`, ''); }
+    if (e.target.closest('#hShare')) { const T = totals(); share(`Fizyka bez ściemy: ${T.pts}/${T.max} pkt, samodzielnie ${T.own}/${T.n} zadań, ranga „${rank(T.rp)}”. Pobijesz?`, ''); }
   });
   feed().addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -489,11 +537,11 @@ function bind() {
       case 'sol': solReq(c, card, b); break;
       case 'dare': share(pick(DARE)(c.title), cid(c)); break;
       case 'yes': case 'no': judge(c, card, b.dataset.a === 'yes'); break;
-      case 'redeck': c.items.forEach(it => { delete S.w[uid + ':' + it.id]; }); save(); bar(); $('.deck', card).innerHTML = deckHTML(c); $('.sw-res', card).innerHTML = ''; swCount(c, card); break;
+      case 'redeck': replay(c, card); break;
       case 'down': go(i + 1); break;
       case 'home': location.hash = 'start'; break;
       case 'go-unit': location.hash = b.dataset.u; break;
-      case 'share-unit': { const s = stats(uid); share(`Fizyka bez ściemy, ${meta(uid).name}: ${s.pts}/${s.max} pkt. Ranga „${rank(Math.round(s.pts / s.max * 100))}”. Pobijesz?`, uid); break; }
+      case 'share-unit': { const s = stats(uid); share(`Fizyka bez ściemy, ${meta(uid).name}: ${s.pts}/${s.max} pkt, samodzielnie ${s.own}/${s.n} zadań. Ranga „${rank(s.rp)}”. Pobijesz?`, uid); break; }
       case 'reset':
         if (Date.now() - armedReset > 4000) { armedReset = Date.now(); $('span', b).textContent = 'Na pewno? Kliknij jeszcze raz'; return; }
         Object.keys(S.t).concat(Object.keys(S.w)).forEach(k => { if (k.startsWith(uid + ':')) { delete S.t[k]; delete S.w[k]; } });
