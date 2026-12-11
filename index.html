@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fizyka? Umiem sam.</title>
-<meta name="claude:search" content="Aplikacja do nauki fizyki dla 7 klasy w formie pionowego feedu kart, przewijanego jak TikTok. Uczeń bawi się symulacjami, rozwiązuje zadania z podpowiedziami i punktami, a w rundach prawda czy ściema przesuwa karty w prawo lub w lewo jak w Tinderze. Żółto-czarny styl laboratorium testów zderzeniowych z manekinem Mietkiem w roli przewodnika.">
+<title>Umiem sam.</title>
+<!-- stare linki do kart fizyki (umiemsam.fun/#materia-p4) prowadzą do /fizyka/ -->
+<script>if (/^#./.test(location.hash)) location.replace('fizyka/' + location.hash);</script>
 <meta name="theme-color" content="#FFD60A">
-<meta name="description" content="Cała fizyka 7 klasy w kartach: 29 eksperymentów, 95 zadań i rundy prawda czy ściema. Przewijasz, klikasz, ogarniasz. Bez logowania.">
+<meta name="description" content="Szkoła w kartach, przewijana jak TikTok. Na start cała fizyka 7 klasy: eksperymenty, zadania i sprawdziany bez podpowiedzi. Kolejne przedmioty w drodze. Bez logowania.">
 <link rel="canonical" href="https://umiemsam.fun/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="Umiem sam">
-<meta property="og:title" content="Fizyka? Umiem sam.">
-<meta property="og:description" content="Cała fizyka 7 klasy w kartach. Przewijasz, klikasz, ogarniasz. Obrywa Mietek, nie ty.">
+<meta property="og:title" content="Umiem sam.">
+<meta property="og:description" content="Szkoła w kartach. Na start fizyka 7 klasy, kolejne przedmioty w drodze. Obrywa Mietek, nie ty.">
 <meta property="og:url" content="https://umiemsam.fun/">
 <meta property="og:image" content="https://umiemsam.fun/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -30,85 +31,85 @@
 </head>
 <body>
 
-<main id="home" class="home" hidden>
-  <div class="hw">
+<main class="home">
+  <div class="hub">
     <header class="hh">
-      <h1 class="logo">Fizyka?<br>Umiem sam.</h1>
-      <p class="tag">Cała fizyka 7 klasy w kartach. Przewijasz, klikasz, ogarniasz. Obrywa Mietek, nie ty.</p>
+      <span class="kick">Klasa 7 · szkoła w kartach</span>
+      <h1 class="logo">Umiem sam.</h1>
+      <p class="tag">Przedmioty w kartach, przewijane jak TikTok. Przewijasz, klikasz, ogarniasz. Bez logowania.</p>
     </header>
-    <figure class="hero" aria-label="Manekin Mietek po zderzeniu z barierą, Zośka nagrywa to telefonem"><svg class="st" id="hHero" viewBox="0 0 360 210" preserveAspectRatio="xMidYMax meet"></svg></figure>
-    <nav class="stories" id="hStories" aria-label="Działy"></nav>
-    <button class="cta" id="hGo" type="button"></button>
-    <section class="prof" aria-label="Kto tu prowadzi">
-      <div class="pav" id="hAv"></div>
-      <div class="pinfo">
-        <b>@mietek.m7</b>
-        <p>Manekin testowy M-7. Biorę na siebie zderzenia, upadki i Szefa. Ty bierzesz tylko fizykę.</p>
+
+    <section class="subj-w" aria-labelledby="subjH">
+      <div class="subj-h"><h2 id="subjH">Przedmioty</h2><span>Gotowy 1, w drodze 4</span></div>
+      <div class="subj">
+        <a class="sj on" href="fizyka/">
+          <span class="sj-top"><span class="no">01 · klasa 7</span><span class="mk"><svg viewBox="-32 -32 64 64" aria-hidden="true"><circle r="27" fill="#FFD60A" stroke="#fff" stroke-width="5"/><path d="M0 0V-27A27 27 0 0 1 27 0ZM0 0V27A27 27 0 0 1-27 0Z" fill="#111"/></svg></span></span>
+          <b>Fizyka</b>
+          <span class="sj-sub">Ruch, energia, ciepło, materia, ciśnienie. 29 eksperymentów, 95 zadań, Mietek w roli manekina.</span>
+          <span class="sj-bar" id="fzBar" hidden><i></i></span>
+          <span class="sj-st" id="fzSt" hidden></span>
+          <span class="sj-go"><span id="fzGo">Zaczynam</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <button class="sj soon" type="button" aria-disabled="true" style="--c:#7FD3FF">
+          <span class="stamp">Wkrótce</span>
+          <span class="no">02</span>
+          <span class="mk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7v12M15 7v9c0 2 1 3 3 3"/></svg></span>
+          <b>Matematyka</b>
+          <p>Procenty, równania, wykresy. Mietek ćwiczy na kalkulatorze z dużymi przyciskami.</p>
+        </button>
+        <button class="sj soon" type="button" aria-disabled="true" style="--c:#9BE15D">
+          <span class="stamp">Wkrótce</span>
+          <span class="no">03</span>
+          <span class="mk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></span>
+          <b>Chemia</b>
+          <p>Mietek podpisał już zgodę na wybuchy. Szef jeszcze nie.</p>
+        </button>
+        <button class="sj soon" type="button" aria-disabled="true" style="--c:#FF9FD2">
+          <span class="stamp">Wkrótce</span>
+          <span class="no">04</span>
+          <span class="mk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15ZM5 19l8-8"/></svg></span>
+          <b>Biologia</b>
+          <p>Mietek ustala, czy manekin to organizm. Na razie remis.</p>
+        </button>
+        <button class="sj soon" type="button" aria-disabled="true" style="--c:#FFB347">
+          <span class="stamp">Wkrótce</span>
+          <span class="no">05</span>
+          <span class="mk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>
+          <b>Geografia</b>
+          <p>Mietek szuka na mapie miejsca bez ścian. Dalej szuka.</p>
+        </button>
       </div>
-      <ul class="pstats"><li><b>4000</b>zderzeń</li><li><b>0</b>skarg</li><li><b>1</b>Szef</li></ul>
     </section>
-    <section class="rep" id="hRep" aria-label="Twój raport"></section>
+
     <section class="how" aria-label="Jak to działa">
-      <div><b>Przewijasz w górę</b><span>Jedna karta na ekran. Wzór, eksperyment, zadanie, kolejne zadanie.</span></div>
-      <div><b>Prawda w prawo, ściema w lewo</b><span>Szybkie rundy na koniec każdego tematu. Jeden ruch palcem. Liczy się pierwsze podejście, powtórka to trening.</span></div>
-      <div><b>3 punkty za czysty strzał</b><span>Dobra odpowiedź od razu i bez pełnej podpowiedzi. Pomoc ma dwa kroki: najpierw naprowadzenie, gratis, potem pełna podpowiedź za punkt, tak jak błąd. Dwa pudła w&nbsp;zadaniu z&nbsp;wyborem to zero. Ściąga otwiera się dopiero po twojej próbie i&nbsp;pełnej podpowiedzi, i&nbsp;daje 0&nbsp;pkt.</span></div>
-      <div><b>Ranga za samodzielną robotę</b><span>Do rangi liczą się tylko zadania bez pełnej podpowiedzi i&nbsp;Ściągi oraz pierwsze podejście w&nbsp;rundach. Naprowadzenie nie przeszkadza.</span></div>
-      <div><b>Sprawdzian na koniec tematu</b><span>Pięć pytań bez Pomocy i&nbsp;Ściągi: ta sama fizyka w&nbsp;nowych liczbach. Otwiera się po zrobieniu wszystkich zadań z&nbsp;tematu. Liczy się pierwsze podejście, a&nbsp;punkty i&nbsp;ranga się nie zmieniają.</span></div>
+      <div><b>Jedna karta na ekran</b><span>Wzór, eksperyment, zadanie. Przewijasz w górę, jak na TikToku.</span></div>
+      <div><b>Pomoc ma swoją cenę</b><span>Najpierw naprowadzenie gratis, potem pełna podpowiedź za punkt. Ściąga dopiero po próbie.</span></div>
+      <div><b>Sprawdzian bez podpowiedzi</b><span>Na koniec tematu nowe liczby i jedna próba. Tak widać, co naprawdę umiesz.</span></div>
     </section>
+
     <footer class="foot">
-      <p>Wyniki zapisują się tylko w tej przeglądarce. Nikt ich nie widzi, dopóki sam ich nie pokażesz.</p>
-      <p>Układ działów i zadań na podstawie <a href="https://pmaciolek.github.io/fizyka/">Świata fizyki</a>.</p>
+      <p>Wyniki zapisują się tylko w tej przeglądarce. Bez logowania, bez reklam.</p>
+      <p>Zadania z fizyki na podstawie <a href="https://pmaciolek.github.io/fizyka/">Świata fizyki</a>.</p>
     </footer>
   </div>
 </main>
 
-<div id="unit" class="unit" hidden>
-  <aside class="side" aria-hidden="true">
-    <b id="sName"></b>
-    <p><kbd>↑</kbd> <kbd>↓</kbd> poprzednia i następna karta</p>
-    <p><kbd>←</kbd> <kbd>→</kbd> ściema i prawda</p>
-    <p><kbd>1</kbd>–<kbd>9</kbd> wpisywanie wyniku, <kbd>Enter</kbd> sprawdza</p>
-    <p><kbd>A</kbd>–<kbd>D</kbd> odpowiedź w zadaniu z wyborem</p>
-  </aside>
-  <div class="phone">
-    <header class="bar">
-      <button class="ib" id="bBack" type="button" aria-label="Wróć do listy działów"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="bt"><b id="bName"></b><div class="prog"><i id="bProg"></i></div></div>
-      <span class="chip" id="bStreak" title="Seria dobrych odpowiedzi za pierwszym razem"><svg class="ic fill" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b>0</b></span>
-      <span class="chip" id="bPts" title="Punkty w tym dziale"><svg class="pip" viewBox="-12 -12 24 24"><circle r="10" fill="#FFD60A" stroke="#111" stroke-width="2.2"/><path d="M0 0V-10A10 10 0 0 1 10 0ZM0 0V10A10 10 0 0 1 -10 0Z" fill="#111"/></svg><b>0</b></span>
-    </header>
-    <div id="feed" class="feed" tabindex="-1"></div>
-    <div id="sheet" class="sheet" hidden>
-      <div class="sh-in" role="dialog" aria-modal="true" aria-labelledby="shT">
-        <div class="sh-top"><b id="shT"></b><button class="ib" type="button" data-k="x" aria-label="Zamknij klawiaturę"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div class="sh-disp"><output id="shV">?</output><span id="shU"></span></div>
-        <p class="sh-fb" id="shFb" aria-live="polite"></p>
-        <div class="keys">
-          <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="bk" aria-label="Usuń znak">⌫</button>
-          <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="pm" aria-label="Zmień znak">±</button>
-          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="ok" class="ok">Sprawdź</button>
-          <button type="button" data-k=",">,</button><button type="button" data-k="0">0</button><button type="button" data-k="c">C</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="copy" class="copy" hidden>
-  <div class="copy-in" role="dialog" aria-modal="true" aria-labelledby="copyT">
-    <b id="copyT">Skopiuj i wyślij</b>
-    <textarea id="copyX" rows="4" readonly></textarea>
-    <button type="button" class="btn" id="copyClose">Gotowe</button>
-  </div>
-</div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<script src="assets/core.js"></script>
-<script src="assets/units/ruch.js"></script>
-<script src="assets/units/energia.js"></script>
-<script src="assets/units/cieplo.js"></script>
-<script src="assets/units/materia.js"></script>
-<script src="assets/units/cisnienie.js"></script>
-<script>F7.start()</script>
+<script>
+/* postęp z fizyki: ten sam localStorage co w /fizyka/ (jedna domena) */
+try {
+  const S = JSON.parse(localStorage.getItem('fizyka-bez-sciemy-v1') || 'null');
+  const done = S && S.t ? Object.values(S.t).filter(t => t && t.done).length : 0;
+  if (done || (S && S.w && Object.keys(S.w).length)) {
+    const bar = document.getElementById('fzBar'), st = document.getElementById('fzSt');
+    bar.firstChild.style.width = Math.round(done / 95 * 100) + '%';
+    st.textContent = 'Zrobione: ' + done + '/95 zadań';
+    bar.hidden = st.hidden = false;
+    document.getElementById('fzGo').textContent = 'Graj dalej';
+  }
+} catch (e) { /* brak zapisu albo zablokowany localStorage: zostaje „Zaczynam” */ }
+document.querySelectorAll('.sj.soon').forEach(b => b.addEventListener('click', () => {
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+}));
+</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "name": "Fizyka? Umiem sam.",
+  "name": "Umiem sam.",
   "short_name": "Umiem sam",
-  "description": "Cała fizyka 7 klasy w kartach: eksperymenty, zadania i rundy prawda czy ściema.",
+  "description": "Szkoła w kartach. Na start cała fizyka 7 klasy: eksperymenty, zadania i sprawdziany bez podpowiedzi.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

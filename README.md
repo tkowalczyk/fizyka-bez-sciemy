@@ -2,7 +2,7 @@
 
 Fizyka 7 klasy w kartach, przewijana jak TikTok. Pięć działów, 29 eksperymentów do klikania, 95 zadań z podpowiedziami i punktami, a na koniec każdego tematu rundy „prawda czy ściema” do przesuwania palcem i sprawdzian bez podpowiedzi.
 
-**Zagraj:** https://umiemsam.fun/
+**Zagraj:** https://umiemsam.fun/fizyka/ (fizyka to pierwszy przedmiot serwisu https://umiemsam.fun/, kolejne są w drodze)
 
 Działa w przeglądarce na telefonie i komputerze. Bez logowania. Wyniki zapisują się tylko w tej przeglądarce (localStorage).
 
@@ -28,7 +28,8 @@ i otwórz http://localhost:8765/.
 
 ## Jak to jest zbudowane
 
-- `index.html`: ekran główny i szkielet feedu.
+- `index.html`: strona główna serwisu: kafle przedmiotów (fizyka gotowa, reszta „Wkrótce”) i postęp z fizyki. Stare linki do kart (`/#materia-p4`) przekierowuje do `/fizyka/`.
+- `fizyka/index.html`: ekran główny fizyki i szkielet feedu.
 - `assets/core.js`: silnik: routing po `#hash`, feed kart, symulacje, zadania, rundy swipe, sprawdziany, punkty.
 - `assets/app.css`: cały wygląd.
 - `assets/units/*.js`: treść działów. Każdy plik woła `F7.unit(id, { topics, cover, cards, variants })`. Typy kart to `law`, `sim`, `task` i `swipe`. Zadanie (`task`) ma polecenie `q`, rozwiązanie `sol` i dwa kroki Pomocy: `nudge` to darmowe naprowadzenie (jedno pytanie zakończone „?”, bez cyfr, najwyżej 140 znaków), a `hint` to pełna podpowiedź za 1 punkt. Odpowiedź to `ans` z `unit` i `miss` (`kind: 'num'`) albo `opts`, `ans` i `why` (`kind: 'mc'`).
