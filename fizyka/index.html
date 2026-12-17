@@ -58,6 +58,7 @@
     </section>
     <footer class="foot">
       <p>Wyniki zapisują się tylko w tej przeglądarce. Nikt ich nie widzi, dopóki sam ich nie pokażesz.</p>
+      <p>Statystyki odwiedzin i&nbsp;kliknięć są anonimowe, bez ciasteczek (GoatCounter).</p>
       <p>Układ działów i zadań na podstawie <a href="https://pmaciolek.github.io/fizyka/">Świata fizyki</a>.</p>
     </footer>
   </div>
@@ -111,5 +112,11 @@
 <script src="../assets/units/materia.js"></script>
 <script src="../assets/units/cisnienie.js"></script>
 <script>F7.start()</script>
+<script>
+/* GoatCounter: anonimowe statystyki bez ciasteczek. Routing idzie po #hashu, więc ścieżka go zawiera, a każda zmiana hasha to odsłona */
+window.goatcounter = { path: () => location.pathname + location.hash.replace(/^#start$/, '') };
+addEventListener('hashchange', () => { if (window.goatcounter.count) window.goatcounter.count(); });
+</script>
+<script data-goatcounter="https://umiemsam.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>

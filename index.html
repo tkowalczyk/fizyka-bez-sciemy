@@ -89,6 +89,7 @@
 
     <footer class="foot">
       <p>Wyniki zapisują się tylko w tej przeglądarce. Bez logowania, bez reklam.</p>
+      <p>Statystyki odwiedzin i&nbsp;kliknięć są anonimowe, bez ciasteczek (GoatCounter).</p>
       <p>Zadania z fizyki na podstawie <a href="https://pmaciolek.github.io/fizyka/">Świata fizyki</a>.</p>
     </footer>
   </div>
@@ -109,7 +110,11 @@ try {
 } catch (e) { /* brak zapisu albo zablokowany localStorage: zostaje „Zaczynam” */ }
 document.querySelectorAll('.sj.soon').forEach(b => b.addEventListener('click', () => {
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  /* zainteresowanie kolejnymi przedmiotami: anonimowe zdarzenie w GoatCounter */
+  const g = window.goatcounter, n = b.querySelector('b').textContent;
+  if (g && g.count) g.count({ path: 'wkrotce/' + n.toLowerCase(), title: 'Wkrótce: ' + n, event: true });
 }));
 </script>
+<script data-goatcounter="https://umiemsam.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>

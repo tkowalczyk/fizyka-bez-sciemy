@@ -184,6 +184,8 @@ let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* nie wszędzie */ } };
 const shake = el => { if (!el || reduce) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+/* GoatCounter (skrypt w fizyka/index.html): anonimowe zdarzenie, bez danych ucznia. Bez skryptu (adblock, localhost) nic się nie dzieje */
+function track(path, title) { try { const g = window.goatcounter; if (g && g.count) g.count({ path, title, event: true }); } catch (e) { /* statystyki nie mogą zepsuć gry */ } }
 function shareUrl(hash) { try { if (window.top === window.self && /^https?:$/.test(location.protocol)) return location.href.split('#')[0] + (hash ? '#' + hash : ''); } catch (e) { /* ramka */ } return ''; }
 async function share(text, hash) {
   const url = shareUrl(hash), full = url ? text + ' ' + url : text;
@@ -334,13 +336,13 @@ function solve(c, card, sol = 0, extra = '') {
   const st = TS(uid, c.id); if (st.done) return;
   st.s = sol ? 0 : worth(c, st); st.done = 1; st.sol = sol;
   if (st.s === 3) { S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
-  save();
+  save(); track(`zadanie/${uid}-${c.id}/${sol === 2 ? 'dwa-pudla' : sol ? 'sciaga' : st.h ? 'z-pomoca' : 'sam'}`, c.title);
   $('.stampw', card).innerHTML = stampHTML(st, true);
   const re = sol ? extra : `<p class="re">${pick(st.s === 3 ? YAY3 : st.s === 2 ? YAY2 : YAY1)}${S.streak >= 3 ? ` <b>Seria: ${S.streak}.</b>` : ''}</p>`;
   refreshTask(card, c, st, re); bar(); buzz(st.s ? 25 : sol === 2 ? [30, 40, 30] : 0);
 }
 function wrong(c, card, msg) {
-  const st = TS(uid, c.id); st.w++; S.streak = 0; save();
+  const st = TS(uid, c.id); st.w++; S.streak = 0; save(); track(`zadanie/${uid}-${c.id}/pudlo`, c.title);
   refreshTask(card, c, st, `<div class="miss">${nb(msg)}</div>`); bar(); buzz([30, 40, 30]);
   shake($('.ans', card));
 }
@@ -459,7 +461,7 @@ function tStart(c, card, re) {
   if (!re && topicTasks(c.topic).some(t => !TS(uid, t.id).done)) return renderTest(c, card);
   const run = { sel: pickSel(c.topic, re ? first.sel : []), a: [], ok: [], k: 0, sc: null };
   if (!run.sel.length) return;
-  if (re) rets[k] = { ...run, re: 1 }; else { S.x[k] = run; save(); }
+  if (re) rets[k] = { ...run, re: 1 }; else { S.x[k] = run; save(); track(`sprawdzian/${uid}-${c.topic}/start`, topicName(c)); }
   tpick = null; renderTest(c, card); relock(c.topic); card.scrollTop = 0;
 }
 /* jedna próba: odpowiedź zapisuje się od razu, a 1. podejście od razu trafia do localStorage */
@@ -469,6 +471,7 @@ function tAnswer(c, card, val) {
   run.a.push(val); run.ok.push(ok ? 1 : 0);
   if (run.a.length >= run.sel.length) run.sc = run.ok.reduce((s, x) => s + x, 0);
   if (!run.re) save();
+  if (!run.re && run.sc != null) track(`sprawdzian/${uid}-${c.topic}/wynik-${run.sc}-z-${run.sel.length}`, topicName(c));
   tpick = null; renderTest(c, card); buzz(ok ? 25 : [30, 40, 30]);
   if (!ok) shake($('.miss', card));
   if (run.sc != null) relock(c.topic);
