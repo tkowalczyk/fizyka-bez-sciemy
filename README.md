@@ -41,6 +41,10 @@ i otwórz http://localhost:8765/.
 - `node tools/render-unit.js <dział> [katalog]` rysuje wszystkie ilustracje działu do PNG (macOS: `qlmanage` + ImageMagick), żeby obejrzeć je bez przeglądarki.
 - `tools/build-images.sh` odświeża kartę do udostępniania (`assets/og.png`) i ikony. Potrzebuje lokalnego serwera na porcie 8765, Google Chrome i ImageMagick.
 
+## Statystyki
+
+Prosta, anonimowa analityka bez ciasteczek w GoatCounter: https://umiemsam.goatcounter.com/ (po zalogowaniu). Liczy odsłony razem z `#hashem` działu oraz zdarzenia: `wkrotce/…` (kliknięcia kafli „Wkrótce”), `zadanie/…` (wynik zadania albo pudło) i `sprawdzian/…` (start i wynik pierwszego podejścia). Skrypt jest w obu plikach `index.html`, a zdarzenia z fizyki wysyła `track()` w `assets/core.js`. Własne wizyty wyłącza raz w każdej przeglądarce adres https://umiemsam.fun/fizyka/#toggle-goatcounter.
+
 ## Skąd treść
 
 Układ działów, lista eksperymentów i zadania (polecenia, podpowiedzi, rozwiązania) pochodzą ze [Świata fizyki](https://pmaciolek.github.io/fizyka/) autorstwa pmaciolek ([pmaciolek/pmaciolek.github.io](https://github.com/pmaciolek/pmaciolek.github.io), licencja Unlicense, czyli domena publiczna) i zostały przeredagowane. Interfejs, postacie, żarty, ilustracje i warianty zadań do sprawdzianów są nowe.
